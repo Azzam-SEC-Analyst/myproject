@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>نظام المذاكرة البصري — عزام وفاطمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+img,svg{max-width:100%;display:block;}
+
+:root{
+  --board:#1f3d2e;
+  --board-dark:#152920;
+  --board-darker:#0f1f18;
+  --chalk:#f5f2e6;
+  --chalk-dim:#cfd8ce;
+  --yellow:#f2c744;
+  --coral:#e8735c;
+  --blue:#7fb2e0;
+  --green:#6dbf8e;
+  --grid:rgba(245,242,230,0.07);
+  --grid-s:rgba(245,242,230,0.14);
+  --r:10px;
+  --gap:clamp(12px,3vw,20px);
+  --pad:clamp(16px,4vw,28px);
+}
+
+body{
+  background:var(--board);
+  color:var(--chalk);
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+  line-height:1.85;
+  font-size:clamp(14px,2.2vw,16px);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:34px 34px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1,h2,h3,h4,.display{
+  font-family:'Lalezar','IBM Plex Sans Arabic',sans-serif;
+  font-weight:400; line-height:1.25; letter-spacing:.3px;
+}
+h1{font-size:clamp(1.9rem,6vw,4rem);}
+h2{font-size:clamp(1.4rem,4vw,2.3rem);}
+h3{font-size:clamp(1.1rem,2.5vw,1.4rem);}
+h4{font-size:clamp(1rem,2vw,1.15rem);}
+.mono{font-family:'Space Mono',monospace;direction:ltr;unicode-bidi:isolate;}
+
+/* ===== LAYOUT ===== */
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,32px);}
+section{padding:clamp(40px,8vw,72px) 0;}
+.divider{border:none;border-top:2px dashed var(--grid-s);max-width:1040px;margin:0 auto;}
+
+/* ===== TAGS & BADGES ===== */
+.tag{
+  display:inline-block;font-family:'Space Mono',monospace;font-size:.7rem;
+  color:var(--board);background:var(--yellow);padding:3px 10px;border-radius:4px;
+  margin-bottom:14px;letter-spacing:1px;
+}
+.tag.coral{background:var(--coral);color:#fff;}
+.tag.blue{background:var(--blue);}
+.tag.green{background:var(--green);}
+.section-lede{color:var(--chalk-dim);font-size:clamp(.88rem,2vw,1rem);margin-bottom:clamp(24px,5vw,44px);max-width:700px;}
+
+/* ===== HERO ===== */
+.hero{padding:clamp(60px,12vw,110px) 0 clamp(40px,8vw,70px);text-align:center;position:relative;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;color:var(--yellow);
+  font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:2px;
+  border:1px dashed var(--grid-s);padding:6px 16px;border-radius:999px;margin-bottom:24px;
+}
+.eyebrow::before{content:"●";font-size:.55rem;color:var(--coral);}
+.hero p{max-width:600px;margin:0 auto;color:var(--chalk-dim);font-size:clamp(.9rem,2vw,1.05rem);}
+.hero-path{
+  max-width:680px;margin:32px auto 0;display:flex;justify-content:center;
+  gap:4px;flex-wrap:wrap;font-family:'Space Mono',monospace;
+  font-size:clamp(.72rem,2vw,.88rem);color:var(--chalk-dim);direction:rtl;
+}
+.hero-path b{color:var(--yellow);}
+.hero-path .arr{color:var(--coral);}
+
+/* ===== CARDS / EVIDENCE ===== */
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--gap);}
+.card{
+  border:1px solid var(--grid-s);border-radius:var(--r);padding:var(--pad);
+  background:linear-gradient(180deg,rgba(245,242,230,.04),transparent);
+}
+.card .num{font-family:'Space Mono',monospace;color:var(--yellow);font-size:.75rem;display:block;margin-bottom:10px;}
+.card p{color:var(--chalk-dim);font-size:.9rem;margin:8px 0 10px;}
+.card .src{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--blue);border-top:1px dashed var(--grid-s);padding-top:10px;display:block;}
+
+/* ===== TABLES ===== */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);}
+table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,2vw,.92rem);white-space:nowrap;}
+table.wrap-text td,table.wrap-text th{white-space:normal;}
+thead th{background:rgba(245,242,230,.05);font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:1px;color:var(--yellow);font-weight:400;padding:14px 16px;text-align:start;}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--grid);vertical-align:top;}
+tbody tr:last-child td{border-bottom:none;}
+td.good{color:var(--yellow);font-weight:600;}
+td.bad{color:var(--coral);font-weight:600;}
+td.dim{color:var(--chalk-dim);}
+
+/* ===== NOTE BOX ===== */
+.note{
+  margin-top:22px;padding:18px var(--pad);border-radius:var(--r);
+  border:1px solid rgba(232,115,92,.4);background:rgba(232,115,92,.07);
+  font-size:.92rem;
+}
+.note.blue{border-color:rgba(127,178,224,.4);background:rgba(127,178,224,.06);}
+.note.green{border-color:rgba(109,191,142,.4);background:rgba(109,191,142,.06);}
+.note b{color:var(--coral);}
+.note.blue b{color:var(--blue);}
+.note.green b{color:var(--green);}
+
+/* ===== SPLIT GOOD/BAD ===== */
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--gap);}
+.sp{border-radius:var(--r);padding:var(--pad);border:1px solid var(--grid-s);}
+.sp.good{border-color:rgba(242,199,68,.5);background:rgba(242,199,68,.06);}
+.sp.bad{border-color:rgba(232,115,92,.5);background:rgba(232,115,92,.06);}
+.sp h4{margin-bottom:12px;}
+.sp.good h4{color:var(--yellow);}
+.sp.bad h4{color:var(--coral);}
+.sp ul{padding-inline-start:18px;color:var(--chalk-dim);font-size:.88rem;}
+.sp li{margin-bottom:8px;}
+
+/* ===== REVIEW TIMELINE ===== */
+.timeline{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;padding-bottom:8px;-webkit-overflow-scrolling:touch;}
+.tl-item{flex:0 0 auto;width:clamp(110px,20vw,160px);position:relative;}
+.tl-item::after{content:'';position:absolute;top:28px;right:-1px;width:100%;height:2px;background:var(--grid-s);z-index:0;}
+.tl-item:last-child::after{display:none;}
+.tl-dot{width:18px;height:18px;border-radius:50%;margin:0 auto 10px;position:relative;z-index:1;border:2px solid var(--yellow);background:var(--board);}
+.tl-item:nth-child(1) .tl-dot{background:var(--coral);border-color:var(--coral);}
+.tl-item:nth-child(2) .tl-dot{background:#e0a060;border-color:#e0a060;}
+.tl-item:nth-child(3) .tl-dot{background:var(--yellow);border-color:var(--yellow);}
+.tl-item:nth-child(4) .tl-dot{background:#a0c87a;border-color:#a0c87a;}
+.tl-item:nth-child(5) .tl-dot{background:var(--green);border-color:var(--green);}
+.tl-label{text-align:center;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--chalk-dim);}
+.tl-day{text-align:center;font-family:'Space Mono',monospace;font-size:1rem;color:var(--chalk);font-weight:700;margin-bottom:4px;}
+.tl-note{text-align:center;font-size:.7rem;color:var(--chalk-dim);padding:0 6px;}
+
+/* ===== PAPER LAYOUTS ===== */
+.paper-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.ptab{
+  font-family:'Space Mono',monospace;font-size:.72rem;padding:7px 16px;
+  border:1px solid var(--grid-s);border-radius:999px;cursor:pointer;
+  color:var(--chalk-dim);background:transparent;transition:.15s;
+}
+.ptab.active,.ptab:hover{background:var(--yellow);color:var(--board);border-color:var(--yellow);}
+.paper-panel{display:none;}
+.paper-panel.active{display:block;}
+.paper-svg-wrap{border:1px dashed var(--grid-s);border-radius:var(--r);padding:16px;overflow:auto;}
+.paper-svg-wrap svg{max-width:100%;height:auto;}
+.zone-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.zl-item{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--chalk-dim);}
+.zl-dot{width:10px;height:10px;border-radius:2px;flex:none;}
+
+/* ===== SYMBOL TABLE ===== */
+.sym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;}
+.sym{
+  border:1px solid var(--grid-s);border-radius:8px;padding:12px 14px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.sym-char{
+  font-family:'Space Mono',monospace;font-size:1.3rem;color:var(--yellow);
+  min-width:30px;text-align:center;line-height:1.4;
+}
+.sym-info b{display:block;font-size:.88rem;margin-bottom:2px;}
+.sym-info span{font-size:.78rem;color:var(--chalk-dim);}
+.sym-info .how{
+  margin-top:4px;font-size:.72rem;color:var(--blue);
+  font-family:'Space Mono',monospace;
+}
+
+/* ===== RECALL LADDER ===== */
+.ladder{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;}
+.step{
+  flex:0 0 auto;width:clamp(130px,20vw,165px);
+  border:1px solid var(--grid-s);border-radius:8px;padding:16px 14px;
+  background:rgba(245,242,230,.03);
+}
+.step:nth-child(1){border-top:3px solid var(--blue);}
+.step:nth-child(2){border-top:3px solid #9dc5e8;}
+.step:nth-child(3){border-top:3px solid var(--yellow);}
+.step:nth-child(4){border-top:3px solid #f0a94a;}
+.step:nth-child(5){border-top:3px solid var(--coral);}
+.step .lvl{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--chalk-dim);display:block;margin-bottom:6px;}
+.step p{font-size:.8rem;color:var(--chalk-dim);margin:6px 0 0;}
+
+/* ===== MAP TYPE CARDS ===== */
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:var(--gap);}
+.mcard{border:1px solid var(--grid-s);border-radius:var(--r);padding:var(--pad);}
+.mcard h3{margin:12px 0 6px;font-size:1.05rem;}
+.mcard p{color:var(--chalk-dim);font-size:.84rem;margin:0 0 10px;}
+.fit-lbl{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--yellow);display:block;margin:8px 0 4px;letter-spacing:.5px;}
+.stags{display:flex;flex-wrap:wrap;gap:5px;}
+.stags span{font-size:.72rem;border:1px solid var(--grid-s);border-radius:4px;padding:2px 8px;color:var(--chalk-dim);}
+
+/* ===== EQ CARD ===== */
+.eq-card{border:1.5px solid var(--blue);border-radius:var(--r);padding:var(--pad);background:rgba(127,178,224,.05);}
+.eq-main{font-family:'Space Mono',monospace;font-size:clamp(1.2rem,3vw,1.6rem);color:var(--chalk);background:rgba(0,0,0,.2);border-radius:8px;padding:12px 18px;display:inline-block;margin-bottom:20px;direction:ltr;}
+.eq-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;}
+.eq-q{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--blue);display:block;margin-bottom:3px;}
+.eq-a{font-size:.86rem;color:var(--chalk-dim);}
+
+/* ===== CHECKLIST ===== */
+.chk{list-style:none;display:grid;gap:8px;}
+.chk li{
+  display:flex;align-items:flex-start;gap:12px;
+  border:1px solid var(--grid-s);border-radius:8px;padding:13px 16px;
+  font-size:.9rem;color:var(--chalk-dim);
+}
+.chk li::before{content:"☐";color:var(--yellow);font-size:1.05rem;flex:none;line-height:1.3;}
+.chk li b{color:var(--chalk);}
+
+/* ===== RULES ===== */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;}
+.rule{border-inline-start:3px solid var(--yellow);padding:6px 18px;}
+.rule b{display:block;margin-bottom:3px;font-size:.98rem;}
+.rule span{color:var(--chalk-dim);font-size:.86rem;}
+
+/* ===== SUBJECT TABLE ===== */
+.subj-card{border:1px solid var(--grid-s);border-radius:var(--r);padding:var(--pad);margin-bottom:10px;}
+.subj-card .sname{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--yellow);display:block;margin-bottom:6px;}
+.subj-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.sbadge{font-size:.74rem;padding:3px 10px;border-radius:999px;border:1px solid var(--grid-s);}
+.sbadge.map{border-color:rgba(127,178,224,.5);color:var(--blue);}
+.sbadge.size{border-color:rgba(242,199,68,.5);color:var(--yellow);}
+
+/* ===== SHEET GRID (A3 preview) ===== */
+.sheet-wrap{border:2px dashed var(--grid-s);border-radius:14px;padding:14px;position:relative;background:rgba(245,242,230,.02);}
+.sheet-wrap::before{content:"A3";position:absolute;top:-13px;right:20px;background:var(--board);padding:0 8px;font-family:'Space Mono',monospace;color:var(--chalk-dim);font-size:.72rem;}
+.szone{border:1.5px dashed var(--grid-s);border-radius:8px;padding:14px;min-height:80px;}
+.szone.tall{min-height:130px;}
+.szone .zn{font-family:'Space Mono',monospace;font-size:.64rem;color:var(--yellow);display:block;margin-bottom:4px;}
+.szone h5{font-size:.92rem;margin:0 0 4px;}
+.szone small{color:var(--chalk-dim);font-size:.74rem;}
+.szone.connect{border-color:var(--blue);}
+.szone.mistakes{border-color:var(--coral);}
+.szone.unclear{border-color:var(--chalk-dim);}
+.szone.title-z{grid-column:1/-1;text-align:center;border-color:var(--yellow);}
+.szone.full{grid-column:1/-1;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sgrid .szone.title-z,.sgrid .szone.full{grid-column:1/-1;}
+
+/* ===== ZONE DETAIL ===== */
+.zone-detail{margin-top:14px;padding:14px 16px;border-radius:8px;background:rgba(245,242,230,.03);border:1px solid var(--grid-s);font-size:.85rem;color:var(--chalk-dim);}
+.zone-detail b{color:var(--chalk);}
+.zone-detail ul{padding-inline-start:18px;margin-top:8px;}
+.zone-detail li{margin-bottom:7px;}
+
+/* ===== DECISION STEPS ===== */
+.decision-steps{display:grid;gap:10px;}
+.dstep{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--grid-s);border-radius:8px;padding:14px 16px;}
+.dstep .dnum{font-family:'Space Mono',monospace;color:var(--yellow);font-size:.9rem;flex:none;width:22px;}
+.dstep b{display:block;margin-bottom:3px;font-size:.92rem;}
+.dstep span{font-size:.84rem;color:var(--chalk-dim);}
+
+/* ===== NOTEBOOK PAGE ===== */
+.nb-page{border:2px dashed var(--grid-s);border-radius:14px;padding:14px;background:rgba(245,242,230,.02);}
+.nb-grid{display:grid;grid-template-columns:74px 1fr;gap:10px;}
+.nb-side{border:1.5px dashed rgba(242,199,68,.4);border-radius:8px;padding:10px 4px;font-family:'Space Mono',monospace;font-size:.66rem;color:var(--yellow);text-align:center;line-height:1.8;}
+.nb-main{border:1.5px dashed var(--grid-s);border-radius:8px;padding:14px;}
+@media(max-width:480px){.nb-grid{grid-template-columns:1fr;}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .sgrid{grid-template-columns:1fr;}
+  .sgrid .szone.title-z,.sgrid .szone.full{grid-column:1;}
+  table{font-size:.78rem;}
+  .timeline{gap:0;}
+  h2{font-size:1.4rem;}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ======= HERO ======= -->
+<section class="hero">
+  <span class="eyebrow">مصمم خصيصاً لعزام وفاطمة</span>
+  <h1>مو كل رسمة <span style="color:var(--yellow)">فهم</span><br>ومو كل حفظ <span style="color:var(--yellow)">تعلّم</span></h1>
+  <br>
+  <p>مرجع مبني على أبحاث الاسترجاع والترميز المزدوج والتكرار المتباعد — مخصص لمواد مدارس الموهوبين التقنية، برموز وتقسيم دفتر موحّد بين عزام وفاطمة.</p>
+  <div class="hero-path">
+    <b>فهم</b><span class="arr">←</span><b>ربط</b><span class="arr">←</span><b>تمثيل</b><span class="arr">←</span><b>استرجاع</b><span class="arr">←</span><b>تطبيق</b><span class="arr">←</span><b>مراجعة</b>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= EVIDENCE ======= -->
+<section id="s1">
+  <span class="tag">القسم ١</span>
+  <h2>شنو تقول الأبحاث</h2>
+  <p class="section-lede">أي جزء من النظام مثبت بأبحاث، وأي جزء مجرد "يبان مرتب"؟</p>
+  <div class="grid-auto">
+    <div class="card"><span class="num">٠١</span><h3>الاسترجاع النشط يتفوق على إعادة القراءة</h3><p>اختبار نفسك من الذاكرة يثبّت المعلومة أكثر بكثير من التظليل أو القراءة المتكررة — رغم إن الثانية الأكثر شيوعاً.</p><span class="src">Roediger & Karpicke, 2006</span></div>
+    <div class="card"><span class="num">٠٢</span><h3>الترميز المزدوج (نص + رسم)</h3><p>ربط الشرح برسم مرتبط به مباشرة يقوّي الاسترجاع لاحقاً — بشرط إن الرسم يخدم المعنى، مو ديكور.</p><span class="src">Paivio, 1971 · Clark & Paivio, 1991</span></div>
+    <div class="card"><span class="num">٠٣</span><h3>التكرار المتباعد</h3><p>مراجعة المعلومة على فترات متزايدة ترفع الاحتفاظ بها مقارنة بالمراجعة المكثفة (الحشو).</p><span class="src">Ebbinghaus, 1885 · Cepeda et al., 2006</span></div>
+    <div class="card"><span class="num">٠٤</span><h3>الصعوبة المرغوبة</h3><p>الصعوبة المتعمدة (تحاول تتذكر قبل ما ترجع للمصدر) تجعل الفهم أعمق وأثبت حتى لو حسّيت المذاكرة أبطأ.</p><span class="src">Bjork & Bjork · Dobson & Linderholm</span></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= CRITICAL COMPARISON ======= -->
+<section id="s2">
+  <span class="tag coral">القسم ٢ — التصحيح المهم</span>
+  <h2>الخريطة الذهنية نفسها... فخّ محتمل</h2>
+  <p class="section-lede">أهم نتيجة: مو كل خريطة ذهنية نفس الفايدة. الفرق كله في هل بنيتها من ذاكرتك أو وأنت شايف المصدر.</p>
+  <div class="tbl-wrap">
+    <table class="wrap-text">
+      <thead><tr><th>الطريقة</th><th>نتيجة البحث</th><th>القرار</th></tr></thead>
+      <tbody>
+        <tr><td>إعادة قراءة / تظليل</td><td class="dim">من أضعف الطرق رغم شيوعها</td><td class="bad">ممنوع الاعتماد عليه وحده</td></tr>
+        <tr><td>خريطة وأنت شايف المصدر</td><td class="dim">نسخ منظم — لا استرجاع فعلي</td><td class="bad">لا تُبنى والمصدر مفتوح</td></tr>
+        <tr><td>خريطة من الذاكرة</td><td class="dim">تقارب أداء الاسترجاع الفعلي</td><td class="good">الأساس في هذا النظام</td></tr>
+        <tr><td>استرجاع حر (كتابة نص)</td><td class="dim">الأقوى في المقارنات المباشرة</td><td class="good">خطوة أولى قبل أي رسم</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>يعني عملياً:</b> تسكّر المصدر أولاً → تحاول تسترجع وتبني الخريطة من راسك (حتى لو ناقصة) → بعدين ترجع تصحح. الشيت المسوّد هو جوهر الفايدة، مو خطوة زايدة.</div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= REVIEW TIMING ======= -->
+<section id="s3">
+  <span class="tag green">القسم ٣ — التوقيت الدقيق</span>
+  <h2>متى تراجع؟ وليش الناس تقول أرقام مختلفة؟</h2>
+  <p class="section-lede">ناس تقول 3 أيام، ناس تقول أسبوع، ناس شهر — كلهم صح ومختلفين. هنا التوضيح الكامل.</p>
+
+  <!-- why different -->
+  <div class="note green" style="margin-bottom:28px;">
+    <b>ليش الأرقام تختلف؟</b> كلهم يصفون نفس المبدأ: الفترة تتضاعف مع كل مراجعة ناجحة. الاختلاف في نقطة البداية والمادة وقوة حفظك الأول. المبدأ ثابت، الأرقام تقريبية. الجدول التالي يجمع أشهر الجداول العلمية في مكان واحد.
+  </div>
+
+  <!-- comparison table -->
+  <div class="tbl-wrap" style="margin-bottom:32px;">
+    <table class="wrap-text">
+      <thead><tr><th>الجدول / المصدر</th><th>مراجعة ١</th><th>مراجعة ٢</th><th>مراجعة ٣</th><th>مراجعة ٤</th><th>مراجعة ٥</th></tr></thead>
+      <tbody>
+        <tr><td>Ebbinghaus (الأصل 1885)</td><td>يوم ١</td><td>يوم ٧</td><td>يوم ١٦</td><td>يوم ٣٥</td><td>—</td></tr>
+        <tr><td>Wozniak / SuperMemo</td><td>يوم ١</td><td>يوم ٧</td><td>يوم ١٦</td><td>يوم ٣٥</td><td>يوم ٦٢</td></tr>
+        <tr><td>York University</td><td>يوم ١</td><td>يوم ٣</td><td>يوم ٧</td><td>يوم ١٤</td><td>—</td></tr>
+        <tr><td style="color:var(--yellow);font-weight:600;">المقترح العملي (2026)</td><td style="color:var(--yellow);">يوم ١</td><td style="color:var(--yellow);">يوم ٣</td><td style="color:var(--yellow);">يوم ٧</td><td style="color:var(--yellow);">يوم ١٤</td><td style="color:var(--yellow);">يوم ٣٠</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- visual timeline -->
+  <div class="timeline" style="margin-bottom:20px;">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">اليوم</div>
+      <div class="tl-label">الدرس</div>
+      <div class="tl-note">تعلّم + مسوّدة</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">+١</div>
+      <div class="tl-label">يوم</div>
+      <div class="tl-note">أهم مراجعة — بعد أول نوم</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">+٣</div>
+      <div class="tl-label">أيام</div>
+      <div class="tl-note">سؤال وجواب بدون نظر</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">+٧</div>
+      <div class="tl-label">أيام</div>
+      <div class="tl-note">استرجاع + مثال جديد</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">+١٤</div>
+      <div class="tl-label">يوم</div>
+      <div class="tl-note">أسئلة تطبيق فقط</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">+٣٠</div>
+      <div class="tl-label">يوم</div>
+      <div class="tl-note">مراجعة خفيفة — المادة راسخة</div>
+    </div>
+  </div>
+
+  <!-- adaptive rules -->
+  <div class="split">
+    <div class="sp good">
+      <h4>✔ قصّر الفترة لو</h4>
+      <ul>
+        <li>المادة صعبة أو جديدة كلياً</li>
+        <li>حسّيت إنك نسيت كثير بالمراجعة</li>
+        <li>المادة فيها معادلات كثيرة</li>
+        <li>قريب اختبار (شُدّ الفترات)</li>
+      </ul>
+    </div>
+    <div class="sp bad">
+      <h4>✘ لا تقصّر الفترة لو</h4>
+      <ul>
+        <li>استرجعت بسهولة (الفائدة من الصعوبة)</li>
+        <li>راجعت بسبب القلق مو لأنك قارب تنسى</li>
+        <li>ما زلت في "مرحلة الفهم الأولي"</li>
+        <li>تعتمد على إعادة القراءة مو الاسترجاع</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note green" style="margin-top:22px;">
+    <b>قاعدة تطبيقية:</b> كل مراجعة = سؤال وجواب من الذاكرة، مو قراءة الشيت. لو قدرت تسترجع بسهولة → طوّل الفترة القادمة. لو صعبت → راجع بعد ٣ أيام بدل ٧.
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= RECALL LADDER ======= -->
+<section id="s4">
+  <span class="tag">القسم ٤</span>
+  <h2>سلم الاسترجاع — ٥ مستويات</h2>
+  <p class="section-lede">بعد كل موضوع، اختبر نفسك بالترتيب. كل مستوى يكشف نوع مختلف من الفجوة.</p>
+  <div class="ladder">
+    <div class="step"><span class="lvl">مستوى ١</span><h4>استرجاع</h4><p>قول اللي تتذكره بدون مساعدة.</p></div>
+    <div class="step"><span class="lvl">مستوى ٢</span><h4>شرح بكلامك</h4><p>اشرحه لصديق ما يعرف الموضوع.</p></div>
+    <div class="step"><span class="lvl">مستوى ٣</span><h4>ربط</h4><p>وصّله بمفهوم ثاني تعلمته قبل.</p></div>
+    <div class="step"><span class="lvl">مستوى ٤</span><h4>تطبيق</h4><p>حل مسألة فعلية بالمفهوم.</p></div>
+    <div class="step"><span class="lvl">مستوى ٥</span><h4>تحليل</h4><p>موقف جديد أو اكتشف خطأً متعمداً.</p></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= PAPER LAYOUTS ======= -->
+<section id="s5">
+  <span class="tag blue">القسم ٥ — تقسيم الورق بالتفصيل</span>
+  <h2>طرق تقسيم A4 و A3 و B2 — الأشهر والأصح</h2>
+  <p class="section-lede">بعد البحث في الطرق المستخدمة فعلاً، هذه أكثر تقسيمات فعّالة لكل مقاس — مع رسم لكل واحدة.</p>
+
+  <div class="paper-tabs">
+    <button class="ptab active" onclick="showPaper('a4p')">A4 عمودي</button>
+    <button class="ptab" onclick="showPaper('a4l')">A4 أفقي</button>
+    <button class="ptab" onclick="showPaper('a3p')">A3 عمودي</button>
+    <button class="ptab" onclick="showPaper('a3l')">A3 أفقي ★</button>
+    <button class="ptab" onclick="showPaper('b2')">B2 خريطة الوحدة</button>
+  </div>
+
+  <!-- A4 PORTRAIT: Cornell -->
+  <div class="paper-panel active" id="a4p">
+    <h3 style="margin-bottom:14px;">A4 عمودي — طريقة كورنيل (الأشهر والأثبت بحثياً)</h3>
+    <p style="color:var(--chalk-dim);font-size:.9rem;margin-bottom:18px;">طورها البروفيسور Walter Pauk في Cornell University منذ الخمسينيات. مصممة للاسترجاع النشط: تغطّي عمود النوتس وتختبر نفسك من عمود الأسئلة.</p>
+    <div class="paper-svg-wrap">
+      <svg viewBox="0 0 360 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- paper -->
+        <rect x="20" y="15" width="320" height="470" rx="4" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.25)" stroke-width="1.5"/>
+        <!-- header -->
+        <rect x="20" y="15" width="320" height="44" rx="4" fill="rgba(242,199,68,0.1)" stroke="rgba(242,199,68,0.4)" stroke-width="1.2"/>
+        <text x="180" y="42" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="13">العنوان + التاريخ + المادة</text>
+        <!-- cue column -->
+        <rect x="20" y="59" width="95" height="370" fill="rgba(127,178,224,0.06)" stroke="rgba(127,178,224,0.35)" stroke-width="1.2"/>
+        <text x="67" y="85" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">عمود الأسئلة</text>
+        <text x="67" y="100" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="9">CUE COLUMN</text>
+        <text x="67" y="125" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">¼ عرض الورقة</text>
+        <text x="67" y="145" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">تُملأ بعد الدرس</text>
+        <!-- small cue examples -->
+        <text x="30" y="185" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">س: ما الفرق</text>
+        <text x="30" y="200" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">بين X وY؟</text>
+        <text x="30" y="235" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">س: امتى</text>
+        <text x="30" y="250" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">أستخدم هذا؟</text>
+        <text x="30" y="285" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">كلمة مفتاح:</text>
+        <text x="30" y="300" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="9">تسارع</text>
+        <!-- notes area -->
+        <rect x="115" y="59" width="225" height="370" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.12)" stroke-width="1"/>
+        <text x="227" y="85" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="11">منطقة النوتس الرئيسية</text>
+        <text x="227" y="100" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="9">NOTES AREA</text>
+        <text x="227" y="120" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">¾ عرض الورقة</text>
+        <text x="227" y="140" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">تُملأ أثناء الدرس</text>
+        <!-- note lines -->
+        <line x1="125" y1="165" x2="330" y2="165" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="195" x2="330" y2="195" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="225" x2="330" y2="225" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="255" x2="330" y2="255" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="285" x2="330" y2="285" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="315" x2="330" y2="315" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="345" x2="330" y2="345" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="375" x2="330" y2="375" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <line x1="125" y1="405" x2="330" y2="405" stroke="rgba(245,242,230,0.1)" stroke-width="0.7"/>
+        <!-- summary -->
+        <rect x="20" y="429" width="320" height="56" rx="0" fill="rgba(232,115,92,0.06)" stroke="rgba(232,115,92,0.35)" stroke-width="1.2"/>
+        <text x="180" y="452" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="11">ملخص السطر — الفكرة الرئيسية بجملة أو اثنتين</text>
+        <text x="180" y="470" text-anchor="middle" fill="#e8735c" font-family="Space Mono" font-size="8">SUMMARY (تُكتب بعد الدرس)</text>
+        <!-- dividers -->
+        <line x1="115" y1="59" x2="115" y2="429" stroke="rgba(127,178,224,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="20" y1="429" x2="340" y2="429" stroke="rgba(232,115,92,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      </svg>
+    </div>
+    <div class="zone-legend">
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(242,199,68,0.6)"></span> Header — العنوان</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(127,178,224,0.5)"></span> Cue Column — أسئلة بعد الدرس</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(245,242,230,0.15)"></span> Notes Area — نوتس أثناء الدرس</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(232,115,92,0.5)"></span> Summary — ملخص الفكرة الرئيسية</span>
+    </div>
+    <div class="note" style="margin-top:18px;"><b>طريقة الاستخدام:</b> تغطّي عمود النوتس بورقة → تحاول تجاوب أسئلة العمود الأيسر من ذاكرتك. هذا الاسترجاع النشط بعينه.</div>
+    <div class="zone-detail">
+      <b>وش يتكتب بالضبط، منطقة منطقة:</b>
+      <ul>
+        <li><b>الهيدر:</b> المادة + عنوان الدرس + التاريخ + رقم الحصة — سطر واحد، ما يتوسع.</li>
+        <li><b>عمود النوتس (أثناء الحصة):</b> التعريفات الجديدة بكلماتك المختصرة (مو نسخ حرفي من السبورة)، المعادلات الجديدة، خطوات أي مثال يحله المعلم (الخطوات فقط بدون كل التفاصيل)، وأي نقطة يأكد المعلم أهميتها تُعلَّم فوراً بـ ★.</li>
+        <li><b>عمود الأسئلة (بعد الحصة، خلال ٢٤ ساعة وليس أثناءها):</b> لكل سطر بعمود النوتس تسوي له سؤال أو كلمة مفتاحية تقدر تسترجع بها نفس الفكرة — هذا العمود يتكتب وعمود النوتس مغطى بيدك أو بورقة.</li>
+        <li><b>السطر السفلي (الملخص):</b> جملة أو جملتين تلخص فكرة الحصة كاملة من ذاكرتك، تُكتب آخر شي بعد الانتهاء من عمود الأسئلة.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- A4 LANDSCAPE -->
+  <div class="paper-panel" id="a4l">
+    <h3 style="margin-bottom:14px;">A4 أفقي — بطاقة المفهوم الواحد (للمراجعة السريعة)</h3>
+    <p style="color:var(--chalk-dim);font-size:.9rem;margin-bottom:18px;">مفهوم أو معادلة واحدة في ورقة أفقية. تُستخدم كبطاقة مراجعة سريعة خلال مراجعات اليوم ١-٣.</p>
+    <div class="paper-svg-wrap">
+      <svg viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="15" width="470" height="310" rx="4" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.2)" stroke-width="1.5"/>
+        <!-- top strip -->
+        <rect x="15" y="15" width="470" height="36" rx="4" fill="rgba(242,199,68,0.08)" stroke="rgba(242,199,68,0.3)" stroke-width="1"/>
+        <text x="250" y="38" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="12">المادة · الموضوع · رقم البطاقة</text>
+        <!-- left: question / concept -->
+        <rect x="15" y="51" width="190" height="274" fill="rgba(127,178,224,0.05)" stroke="rgba(127,178,224,0.3)" stroke-width="1"/>
+        <text x="110" y="80" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">السؤال / المفهوم</text>
+        <text x="110" y="150" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="28">؟</text>
+        <text x="110" y="220" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="9">اكتب السؤال هنا</text>
+        <text x="110" y="240" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="9">تغطّيه وتحاول تجاوب</text>
+        <!-- right: answer -->
+        <rect x="205" y="51" width="280" height="274" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.1)" stroke-width="1"/>
+        <text x="345" y="80" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="11">الجواب + رسم إن احتاج</text>
+        <rect x="225" y="100" width="240" height="130" rx="4" fill="rgba(245,242,230,0.04)" stroke="rgba(245,242,230,0.1)" stroke-width="1"/>
+        <text x="345" y="170" text-anchor="middle" fill="rgba(245,242,230,0.3)" font-family="IBM Plex Sans Arabic" font-size="11">الشرح والرسم</text>
+        <text x="345" y="260" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="9">⚠ خطأ شائع أو استثناء</text>
+        <!-- arrow -->
+        <line x1="205" y1="188" x2="205" y2="188" stroke="none"/>
+        <text x="197" y="192" fill="#f2c744" font-family="Space Mono" font-size="14">↔</text>
+      </svg>
+    </div>
+    <div class="note blue" style="margin-top:14px;"><b>الاستخدام:</b> طباعة عدة نسخ، كل معادلة أو مفهوم في بطاقة. اقلب الورقة كبطاقة فلاش كارد. تناسب المراجعة السريعة في ساعة الانتظار أو المواصلات.</div>
+    <div class="zone-detail">
+      <b>وش يتكتب بالضبط:</b>
+      <ul>
+        <li><b>الجهة اليسار (السؤال):</b> سؤال أو اسم المفهوم فقط — ولا حرف واحد من الجواب يظهر هنا.</li>
+        <li><b>الجهة اليمين (الجواب):</b> تعريف مختصر بجملتين كحد أقصى، + رسم صغير إن كان المفهوم يحتاج رسماً ليتوضح.</li>
+        <li><b>أسفل الجواب:</b> استثناء أو خطأ شائع مرتبط بهذا المفهوم بالتحديد — يُكتب باللون الأحمر دايماً.</li>
+        <li><b>لا يُكتب هنا:</b> شرح طويل أو أكثر من مفهوم بنفس البطاقة — لو احتجت هذا، المفهوم يستاهل A3 مو A4.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- A3 PORTRAIT -->
+  <div class="paper-panel" id="a3p">
+    <h3 style="margin-bottom:14px;">A3 عمودي — تقسيم الفصل الكامل (٥ مناطق)</h3>
+    <p style="color:var(--chalk-dim);font-size:.9rem;margin-bottom:18px;">للدروس التي فيها مفاهيم + معادلات + رسوم. تُبنى بعد الاسترجاع الأولي (الشيت المسوّد) وليس أثناء الدرس.</p>
+    <div class="paper-svg-wrap">
+      <svg viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="15" width="370" height="530" rx="4" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.2)" stroke-width="1.5"/>
+        <!-- title -->
+        <rect x="15" y="15" width="370" height="46" fill="rgba(242,199,68,0.1)" stroke="rgba(242,199,68,0.4)" stroke-width="1.2"/>
+        <text x="200" y="43" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="14">عنوان الموضوع / الفصل</text>
+        <!-- top left: concepts -->
+        <rect x="15" y="61" width="185" height="180" fill="rgba(127,178,224,0.05)" stroke="rgba(127,178,224,0.3)" stroke-width="1.2"/>
+        <text x="107" y="82" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">المفاهيم الأساسية</text>
+        <text x="107" y="97" text-anchor="middle" fill="rgba(127,178,224,0.5)" font-family="Space Mono" font-size="8">من الذاكرة</text>
+        <circle cx="107" cy="145" r="22" fill="none" stroke="#7fb2e0" stroke-width="1.2"/>
+        <text x="107" y="149" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="8">مفهوم</text>
+        <line x1="107" y1="123" x2="107" y2="100" stroke="#cfd8ce" stroke-width="1"/>
+        <line x1="130" y1="145" x2="155" y2="145" stroke="#cfd8ce" stroke-width="1"/>
+        <line x1="84" y1="145" x2="59" y2="145" stroke="#cfd8ce" stroke-width="1"/>
+        <line x1="107" y1="167" x2="107" y2="190" stroke="#cfd8ce" stroke-width="1"/>
+        <!-- top right: equations -->
+        <rect x="200" y="61" width="185" height="180" fill="rgba(232,115,92,0.05)" stroke="rgba(232,115,92,0.3)" stroke-width="1.2"/>
+        <text x="292" y="82" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="11">المعادلات + الأسئلة ٨</text>
+        <text x="292" y="110" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="11" direction="ltr">F = ma</text>
+        <line x1="230" y1="125" x2="355" y2="125" stroke="rgba(232,115,92,0.2)" stroke-width="0.7"/>
+        <text x="292" y="143" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="9" direction="ltr">E = mc²</text>
+        <text x="292" y="165" text-anchor="middle" fill="rgba(245,242,230,0.3)" font-family="IBM Plex Sans Arabic" font-size="8">كل معادلة: المعنى، المتغيرات، الوحدات...</text>
+        <!-- middle left: graphs -->
+        <rect x="15" y="241" width="185" height="155" fill="rgba(109,191,142,0.05)" stroke="rgba(109,191,142,0.3)" stroke-width="1.2"/>
+        <text x="107" y="262" text-anchor="middle" fill="#6dbf8e" font-family="IBM Plex Sans Arabic" font-size="11">رسوم بيانية</text>
+        <text x="107" y="277" text-anchor="middle" fill="rgba(109,191,142,0.5)" font-family="Space Mono" font-size="8">+ ليش شكلها كذا</text>
+        <line x1="35" y1="350" x2="35" y2="295" stroke="#6dbf8e" stroke-width="1.2"/>
+        <line x1="35" y1="350" x2="180" y2="350" stroke="#6dbf8e" stroke-width="1.2"/>
+        <polyline points="45,340 70,320 100,305 130,298 160,296 180,296" fill="none" stroke="#f2c744" stroke-width="1.5"/>
+        <!-- middle right: worked example -->
+        <rect x="200" y="241" width="185" height="155" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.15)" stroke-width="1.2"/>
+        <text x="292" y="262" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="11">مثال محلول + سبب كل خطوة</text>
+        <text x="215" y="288" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">① ...</text>
+        <text x="215" y="308" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">② ...</text>
+        <text x="215" y="328" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">③ ...</text>
+        <!-- connections -->
+        <rect x="15" y="396" width="370" height="64" fill="rgba(127,178,224,0.05)" stroke="rgba(127,178,224,0.35)" stroke-width="1.2"/>
+        <text x="200" y="418" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">الربط بمواضيع ثانية</text>
+        <text x="200" y="438" text-anchor="middle" fill="rgba(127,178,224,0.6)" font-family="Space Mono" font-size="8">← مواضيع سابقة تعتمد عليها | مواضيع قادمة تحتاجها ←</text>
+        <text x="200" y="455" text-anchor="middle" fill="rgba(127,178,224,0.5)" font-family="Space Mono" font-size="7">→ A يعتمد على B   ←   C يبني عليها</text>
+        <!-- bottom: mistakes + unclear -->
+        <rect x="15" y="460" width="185" height="85" fill="rgba(232,115,92,0.06)" stroke="rgba(232,115,92,0.3)" stroke-width="1.2"/>
+        <text x="107" y="481" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="10">⚠ أخطاء شائعة</text>
+        <rect x="200" y="460" width="185" height="85" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.12)" stroke-width="1.2"/>
+        <text x="292" y="481" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">? نقاط لسا غير واضحة</text>
+      </svg>
+    </div>
+    <div class="zone-legend">
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(127,178,224,0.5)"></span> مفاهيم</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(232,115,92,0.5)"></span> معادلات</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(109,191,142,0.5)"></span> رسوم بيانية</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(245,242,230,0.2)"></span> مثال محلول</span>
+      <span class="zl-item"><span class="zl-dot" style="background:rgba(127,178,224,0.3)"></span> روابط</span>
+    </div>
+    <div class="zone-detail">
+      <b>وش يتكتب بكل منطقة، بالتفصيل:</b>
+      <ul>
+        <li><b>المفاهيم:</b> كل مفهوم بدائرة أو مربع صغير + اسمه بكلمة أو كلمتين فقط. الأسهم بين الدوائر تحمل رمز العلاقة (راجع القسم ٦: →, ⇢, ↑↓...) لا جملة كاملة.</li>
+        <li><b>المعادلات:</b> بطاقة الأسئلة الثمانية الكاملة (القسم ١١) لكل معادلة أساسية بالموضوع فقط — لا تكرر كل المعادلات الثانوية هنا.</li>
+        <li><b>الرسوم:</b> الرسم نفسه + سطر واحد تحته يجاوب "ليش شكله كذا؟" — بدون وصف طويل.</li>
+        <li><b>المثال المحلول:</b> خطوات مرقّمة، وبجانب كل رقم سبب الخطوة بكلمة أو كلمتين (مو إعادة شرح الحل).</li>
+        <li><b>الروابط:</b> أسماء فصول/دروس فعلية — "يعتمد على قانون نيوتن الأول" لا "مواضيع سابقة" كعبارة عامة.</li>
+        <li><b>الأخطاء والغموض:</b> جملة قصيرة لكل بند — خطأ وقعت فيه فعلاً أثناء الاسترجاع، أو سؤال محدد لازم يتحل (مو مجرد "ما فهمت").</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- A3 LANDSCAPE ★ RECOMMENDED -->
+  <div class="paper-panel" id="a3l">
+    <h3 style="margin-bottom:8px;">A3 أفقي ★ — الأنسب للمواد التقنية (STEM)</h3>
+    <p style="color:var(--chalk-dim);font-size:.9rem;margin-bottom:18px;">الاتجاه الأفقي يعطيك عرضاً أكبر للرسوم البيانية والمعادلات الطويلة. الأشهر في أسلوب الدراسة المكثفة (الصيني والكوري).</p>
+    <div class="paper-svg-wrap">
+      <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="15" width="670" height="450" rx="4" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.2)" stroke-width="1.5"/>
+        <!-- header -->
+        <rect x="15" y="15" width="670" height="42" rx="4" fill="rgba(242,199,68,0.1)" stroke="rgba(242,199,68,0.4)" stroke-width="1"/>
+        <text x="350" y="41" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="13">عنوان الفصل · المادة · التاريخ · رقم الشيت</text>
+        <!-- 6-zone grid -->
+        <!-- top-left: concepts -->
+        <rect x="15" y="57" width="220" height="200" fill="rgba(127,178,224,0.05)" stroke="rgba(127,178,224,0.3)" stroke-width="1.2"/>
+        <text x="125" y="77" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">المفاهيم الأساسية</text>
+        <text x="125" y="92" text-anchor="middle" fill="rgba(127,178,224,0.45)" font-family="Space Mono" font-size="8">خريطة مفاهيم من ذاكرتك</text>
+        <!-- concept nodes sketch -->
+        <ellipse cx="125" cy="155" rx="28" ry="16" fill="none" stroke="#7fb2e0" stroke-width="1.2"/>
+        <text x="125" y="159" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">مفهوم A</text>
+        <line x1="97" y1="155" x2="72" y2="155" stroke="#cfd8ce" stroke-width="1"/>
+        <ellipse cx="56" cy="155" rx="16" ry="12" fill="none" stroke="#cfd8ce" stroke-width="1"/>
+        <text x="56" y="158" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">B</text>
+        <line x1="153" y1="155" x2="178" y2="155" stroke="#cfd8ce" stroke-width="1"/>
+        <ellipse cx="194" cy="155" rx="16" ry="12" fill="none" stroke="#cfd8ce" stroke-width="1"/>
+        <text x="194" y="158" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">C</text>
+        <line x1="125" y1="139" x2="125" y2="118" stroke="#cfd8ce" stroke-width="1"/>
+        <ellipse cx="125" cy="110" rx="18" ry="11" fill="none" stroke="#cfd8ce" stroke-width="1"/>
+        <text x="125" y="113" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">D</text>
+        <!-- top-middle: equations -->
+        <rect x="235" y="57" width="220" height="200" fill="rgba(232,115,92,0.05)" stroke="rgba(232,115,92,0.3)" stroke-width="1.2"/>
+        <text x="345" y="77" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="11">المعادلات + الأسئلة الثمانية</text>
+        <text x="345" y="92" text-anchor="middle" fill="rgba(232,115,92,0.45)" font-family="Space Mono" font-size="8">لكل معادلة: معنى، متغيرات، وحدات...</text>
+        <rect x="250" y="105" width="190" height="30" rx="4" fill="rgba(0,0,0,0.15)" stroke="rgba(232,115,92,0.3)" stroke-width="1"/>
+        <text x="345" y="125" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="12" direction="ltr">F = ma</text>
+        <text x="255" y="158" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">① معناها: ...</text>
+        <text x="255" y="172" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">② المتغيرات: F, m, a</text>
+        <text x="255" y="186" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">③ علاقة: F↑ → a↑</text>
+        <text x="255" y="200" fill="rgba(245,242,230,0.5)" font-family="Space Mono" font-size="8">④ الوحدات: N, kg, m/s²</text>
+        <!-- top-right: graphs + diagrams -->
+        <rect x="455" y="57" width="230" height="200" fill="rgba(109,191,142,0.05)" stroke="rgba(109,191,142,0.3)" stroke-width="1.2"/>
+        <text x="570" y="77" text-anchor="middle" fill="#6dbf8e" font-family="IBM Plex Sans Arabic" font-size="11">رسوم بيانية / مخططات</text>
+        <text x="570" y="92" text-anchor="middle" fill="rgba(109,191,142,0.45)" font-family="Space Mono" font-size="8">مع شرح ليش الشكل كذا</text>
+        <!-- mini graph -->
+        <line x1="475" y1="220" x2="475" y2="115" stroke="#6dbf8e" stroke-width="1.2"/>
+        <line x1="475" y1="220" x2="670" y2="220" stroke="#6dbf8e" stroke-width="1.2"/>
+        <text x="460" y="168" fill="#6dbf8e" font-family="Space Mono" font-size="7" transform="rotate(-90 460 168)">y</text>
+        <text x="572" y="235" fill="#6dbf8e" font-family="Space Mono" font-size="7">x</text>
+        <polyline points="485,210 510,190 540,170 575,158 610,152 650,150" fill="none" stroke="#f2c744" stroke-width="1.5"/>
+        <text x="605" y="145" fill="#f2c744" font-family="Space Mono" font-size="7">y=f(x)</text>
+        <!-- bottom-left: worked example -->
+        <rect x="15" y="257" width="220" height="155" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.15)" stroke-width="1.2"/>
+        <text x="125" y="277" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="11">مثال محلول (خطوة بخطوة)</text>
+        <text x="25" y="300" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">① المعطيات: ...</text>
+        <text x="25" y="318" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">② المطلوب: ...</text>
+        <text x="25" y="336" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">③ الحل: ...</text>
+        <text x="25" y="354" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">④ التحقق: ...</text>
+        <!-- bottom-middle: connections -->
+        <rect x="235" y="257" width="220" height="155" fill="rgba(127,178,224,0.04)" stroke="rgba(127,178,224,0.25)" stroke-width="1.2"/>
+        <text x="345" y="277" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">روابط مواضيع أخرى</text>
+        <text x="345" y="310" text-anchor="middle" fill="rgba(245,242,230,0.4)" font-family="IBM Plex Sans Arabic" font-size="9">الموضوع هذا يعتمد على ...</text>
+        <text x="345" y="335" text-anchor="middle" fill="rgba(245,242,230,0.4)" font-family="IBM Plex Sans Arabic" font-size="9">← وينتج للموضوع التالي ...</text>
+        <line x1="280" y1="295" x2="410" y2="295" stroke="rgba(127,178,224,0.2)" stroke-width="0.7"/>
+        <!-- bottom-right: mistakes + unclear -->
+        <rect x="455" y="257" width="115" height="155" fill="rgba(232,115,92,0.05)" stroke="rgba(232,115,92,0.25)" stroke-width="1.2"/>
+        <text x="512" y="277" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="10">⚠ أخطاء</text>
+        <rect x="570" y="257" width="115" height="155" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.1)" stroke-width="1.2"/>
+        <text x="627" y="277" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">? غير واضح</text>
+        <!-- connections between zones -->
+        <line x1="235" y1="155" x2="235" y2="257" stroke="rgba(245,242,230,0.07)" stroke-width="0.8"/>
+        <line x1="455" y1="155" x2="455" y2="257" stroke="rgba(245,242,230,0.07)" stroke-width="0.8"/>
+        <!-- recall questions strip -->
+        <rect x="15" y="412" width="670" height="53" fill="rgba(242,199,68,0.06)" stroke="rgba(242,199,68,0.3)" stroke-width="1"/>
+        <text x="350" y="432" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="10">أسئلة الاسترجاع — تُكتب لتُجاب بعد أسبوع من الذاكرة</text>
+        <text x="100" y="453" text-anchor="middle" fill="rgba(242,199,68,0.5)" font-family="Space Mono" font-size="7">س١: ...؟</text>
+        <text x="350" y="453" text-anchor="middle" fill="rgba(242,199,68,0.5)" font-family="Space Mono" font-size="7">س٢: ...؟</text>
+        <text x="600" y="453" text-anchor="middle" fill="rgba(242,199,68,0.5)" font-family="Space Mono" font-size="7">س٣: ...؟</text>
+      </svg>
+    </div>
+    <div class="note green" style="margin-top:14px;"><b>ليش أفقي؟</b> الرسوم البيانية الفيزيائية والكيميائية تحتاج عرض. المعادلات الطويلة ما تتقطع. وأنت تقرأ شيتك من مسافة (معلق على الحائط) يسهل تتبع المناطق أفقياً.</div>
+    <div class="zone-detail">
+      <b>إضافة على تقسيم A3 العمودي:</b>
+      <ul>
+        <li><b>شريط أسئلة الاسترجاع (أسفل الورقة):</b> ٣ أسئلة تكتبها وأنت لسا فاهم الموضوع تواً — تُجاب بعد أسبوع من الذاكرة بدون نظر للشيت. هذا الشريط ما يوجد بالتقسيم العمودي لضيق المساحة.</li>
+        <li>باقي المناطق (مفاهيم، معادلات، رسوم، مثال، روابط، أخطاء) نفس تفاصيل A3 العمودي أعلاه — بس المساحة الأفقية الزيادة تروح تحديداً للرسوم البيانية الطويلة والمعادلات متعددة الأسطر.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B2: UNIT MAP -->
+  <div class="paper-panel" id="b2">
+    <h3 style="margin-bottom:14px;">B2 (50×70 سم) — خريطة الوحدة الكاملة</h3>
+    <p style="color:var(--chalk-dim);font-size:.9rem;margin-bottom:18px;">لا يُبنى إلا بعد إنهاء كل فصول الوحدة. كل فصل "عقدة" مختصرة، والأسهم توضح اعتماديات الفصول على بعض.</p>
+    <div class="paper-svg-wrap">
+      <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="680" height="460" rx="5" fill="rgba(245,242,230,0.02)" stroke="rgba(245,242,230,0.2)" stroke-width="1.5"/>
+        <!-- unit title -->
+        <rect x="10" y="10" width="680" height="44" rx="5" fill="rgba(232,115,92,0.1)" stroke="rgba(232,115,92,0.4)" stroke-width="1"/>
+        <text x="350" y="37" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="14">الوحدة الثالثة — ديناميكا الحركة (مثال)</text>
+        <!-- chapter 1 -->
+        <rect x="25" y="65" width="190" height="120" rx="6" fill="rgba(127,178,224,0.07)" stroke="rgba(127,178,224,0.4)" stroke-width="1.5"/>
+        <text x="120" y="86" text-anchor="middle" fill="#7fb2e0" font-family="IBM Plex Sans Arabic" font-size="11">الفصل ١</text>
+        <text x="120" y="103" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">الحركة المستقيمة</text>
+        <text x="35" y="125" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· v = d/t</text>
+        <text x="35" y="140" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· a = Δv/Δt</text>
+        <text x="35" y="155" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· رسم v-t</text>
+        <text x="35" y="170" fill="#f2c744" font-family="Space Mono" font-size="7">★ أساس لكل الفصول</text>
+        <!-- arrow ch1 -> ch2 -->
+        <line x1="215" y1="125" x2="250" y2="125" stroke="#f2c744" stroke-width="1.8"/>
+        <polygon points="248,120 260,125 248,130" fill="#f2c744"/>
+        <!-- chapter 2 -->
+        <rect x="260" y="65" width="190" height="120" rx="6" fill="rgba(242,199,68,0.07)" stroke="rgba(242,199,68,0.4)" stroke-width="1.5"/>
+        <text x="355" y="86" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="11">الفصل ٢</text>
+        <text x="355" y="103" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">قوانين نيوتن</text>
+        <text x="270" y="125" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· F = ma</text>
+        <text x="270" y="140" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· Action = Reaction</text>
+        <text x="270" y="155" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· القصور الذاتي</text>
+        <!-- arrow ch2 -> ch3 -->
+        <line x1="450" y1="125" x2="485" y2="125" stroke="#f2c744" stroke-width="1.8"/>
+        <polygon points="483,120 495,125 483,130" fill="#f2c744"/>
+        <!-- chapter 3 -->
+        <rect x="495" y="65" width="180" height="120" rx="6" fill="rgba(109,191,142,0.07)" stroke="rgba(109,191,142,0.4)" stroke-width="1.5"/>
+        <text x="585" y="86" text-anchor="middle" fill="#6dbf8e" font-family="IBM Plex Sans Arabic" font-size="11">الفصل ٣</text>
+        <text x="585" y="103" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">الشغل والطاقة</text>
+        <text x="505" y="125" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· W = Fd</text>
+        <text x="505" y="140" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· KE = ½mv²</text>
+        <text x="505" y="155" fill="rgba(245,242,230,0.45)" font-family="Space Mono" font-size="7">· حفظ الطاقة</text>
+        <!-- arrows down -->
+        <line x1="120" y1="185" x2="120" y2="225" stroke="#cfd8ce" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <polygon points="115,222 120,235 125,222" fill="#cfd8ce"/>
+        <line x1="355" y1="185" x2="355" y2="225" stroke="#cfd8ce" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <polygon points="350,222 355,235 360,222" fill="#cfd8ce"/>
+        <line x1="585" y1="185" x2="585" y2="225" stroke="#cfd8ce" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <polygon points="580,222 585,235 590,222" fill="#cfd8ce"/>
+        <!-- row 2 chapters -->
+        <rect x="25" y="235" width="190" height="110" rx="6" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.15)" stroke-width="1.2"/>
+        <text x="120" y="255" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">الفصل ٤</text>
+        <text x="120" y="272" text-anchor="middle" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">الزخم والدفع</text>
+        <rect x="260" y="235" width="190" height="110" rx="6" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.15)" stroke-width="1.2"/>
+        <text x="355" y="255" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">الفصل ٥</text>
+        <text x="355" y="272" text-anchor="middle" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">الحركة الدائرية</text>
+        <rect x="495" y="235" width="180" height="110" rx="6" fill="rgba(245,242,230,0.03)" stroke="rgba(245,242,230,0.15)" stroke-width="1.2"/>
+        <text x="585" y="255" text-anchor="middle" fill="#cfd8ce" font-family="IBM Plex Sans Arabic" font-size="10">الفصل ٦</text>
+        <text x="585" y="272" text-anchor="middle" fill="rgba(245,242,230,0.5)" font-family="IBM Plex Sans Arabic" font-size="9">التذبذب والموجات</text>
+        <!-- common mistakes bottom -->
+        <rect x="10" y="360" width="680" height="55" fill="rgba(232,115,92,0.05)" stroke="rgba(232,115,92,0.25)" stroke-width="1"/>
+        <text x="350" y="381" text-anchor="middle" fill="#e8735c" font-family="IBM Plex Sans Arabic" font-size="10">⚠ أشهر أخطاء الوحدة</text>
+        <text x="140" y="402" text-anchor="middle" fill="rgba(245,242,230,0.4)" font-family="IBM Plex Sans Arabic" font-size="8">خلط الكتلة بالوزن</text>
+        <text x="350" y="402" text-anchor="middle" fill="rgba(245,242,230,0.4)" font-family="IBM Plex Sans Arabic" font-size="8">إهمال اتجاه المتجه</text>
+        <text x="560" y="402" text-anchor="middle" fill="rgba(245,242,230,0.4)" font-family="IBM Plex Sans Arabic" font-size="8">التحويل الخاطئ للوحدات</text>
+        <!-- recall questions -->
+        <rect x="10" y="415" width="680" height="55" fill="rgba(242,199,68,0.05)" stroke="rgba(242,199,68,0.25)" stroke-width="1"/>
+        <text x="350" y="436" text-anchor="middle" fill="#f2c744" font-family="IBM Plex Sans Arabic" font-size="10">أسئلة مراجعة الوحدة (تُجاب من الذاكرة)</text>
+        <text x="350" y="457" text-anchor="middle" fill="rgba(242,199,68,0.45)" font-family="Space Mono" font-size="7">س١: ...؟   س٢: ...؟   س٣: ...؟   س٤: ...؟</text>
+      </svg>
+    </div>
+    <div class="note" style="margin-top:14px;"><b>قاعدة B2:</b> يُبنى فقط بعد إنهاء كل A3 للوحدة. مو للمذاكرة الأولى — للمراجعة الشهرية والتحضير للاختبار الشامل. يُعلَّق على الحائط ليكون تعرضاً بصرياً متكرراً.</div>
+    <div class="zone-detail">
+      <b>وش يتكتب بكل جزء، بالتفصيل:</b>
+      <ul>
+        <li><b>بطاقة كل فصل:</b> اسم الفصل + ٣-٤ معادلات/مفاهيم رئيسية فقط (التفاصيل الكاملة موجودة بشيت A3 الخاص فيه) + علامة ★ لو الفصل أساس لفصول أخرى بالوحدة.</li>
+        <li><b>الأسهم بين الفصول:</b> يُكتب عليها نوع الاعتماد فعلياً ("يحتاج مفهوم القوة" مثلاً) — لا سهم فاضي بدون تسمية.</li>
+        <li><b>شريط الأخطاء الشائعة:</b> أخطاء على مستوى الوحدة كلها، تتكرر بين أكثر من فصل — مو خطأ خاص بفصل وحيد (هذا مكانه بشيت A3).</li>
+        <li><b>شريط أسئلة المراجعة الشاملة:</b> أسئلة تدمج بين فصلين أو أكثر (مثال: "كيف يرتبط قانون نيوتن الثاني بالشغل والطاقة؟") — هذا اللي يميز B2 عن مجرد تجميع الشيتات.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= SYMBOLS ======= -->
+<section id="s6">
+  <span class="tag">القسم ٦ — رموز سريعة الكتابة</span>
+  <h2>دليل الرموز — كلها قابلة للكتابة اليدوية بثانية</h2>
+  <p class="section-lede">رموز اخترتها عشان سريعة الرسم (لا تحتاج رفع القلم أكثر من مرة) وواضحة المعنى. موحّدة بكل شيتاتك.</p>
+
+  <div class="sym-grid">
+    <div class="sym"><span class="sym-char">→</span><div class="sym-info"><b>يؤدي إلى / سبب</b><span>A → B يعني A ينتج B</span><span class="how">رسم: خط + رأس سهم</span></div></div>
+    <div class="sym"><span class="sym-char">⇢</span><div class="sym-info"><b>يؤثر على (غير مباشر)</b><span>علاقة شرطية أو جانبية</span><span class="how">رسم: سهم متقطع - - -></span></div></div>
+    <div class="sym"><span class="sym-char">⇄</span><div class="sym-info"><b>علاقة متبادلة</b><span>كل طرف يؤثر بالآخر</span><span class="how">رسم: سهمان متعاكسان</span></div></div>
+    <div class="sym"><span class="sym-char">↑↓</span><div class="sym-info"><b>يزيد / ينقص</b><span>X↑ → Y↓ = عكسية</span><span class="how">رسم: خط عمودي + رأس</span></div></div>
+    <div class="sym"><span class="sym-char">∴</span><div class="sym-info"><b>إذن / النتيجة</b><span>ثلاث نقاط مثلث للأعلى</span><span class="how">رسم: نقطتين + نقطة فوقهم</span></div></div>
+    <div class="sym"><span class="sym-char">∵</span><div class="sym-info"><b>لأن / السبب</b><span>ثلاث نقاط مثلث للأسفل</span><span class="how">رسم: نقطة + نقطتين تحتها</span></div></div>
+    <div class="sym"><span class="sym-char">≈</span><div class="sym-info"><b>يقارب / تقريباً</b><span>للتقديرات والحدود التقريبية</span><span class="how">رسم: موجتان متوازيتان</span></div></div>
+    <div class="sym"><span class="sym-char">∝</span><div class="sym-info"><b>يتناسب طردياً مع</b><span>X ∝ Y يعني إذا X زاد Y زاد</span><span class="how">رسم: دائرة مفتوحة + خط</span></div></div>
+    <div class="sym"><span class="sym-char">≠</span><div class="sym-info"><b>لا يساوي / مختلف عن</b><span>للتمييز بين مفهومين</span><span class="how">رسم: = + خط مائل فوقه</span></div></div>
+    <div class="sym"><span class="sym-char">⊂</span><div class="sym-info"><b>جزء من / مجموعة فرعية</b><span>A ⊂ B يعني A نوع من B</span><span class="how">رسم: نصف دائرة + خط</span></div></div>
+    <div class="sym"><span class="sym-char">Δ</span><div class="sym-info"><b>تغيّر في / دلتا</b><span>ΔT = تغير الحرارة</span><span class="how">رسم: مثلث (٣ خطوط)</span></div></div>
+    <div class="sym"><span class="sym-char">⊥</span><div class="sym-info"><b>عمودي على / منفصل عن</b><span>للاستثناءات والحالات المنفصلة</span><span class="how">رسم: خط أفقي + عمودي</span></div></div>
+    <div class="sym"><span class="sym-char">⚠</span><div class="sym-info"><b>خطأ شائع / تحذير</b><span>دايماً باللون الأحمر</span><span class="how">رسم: مثلث + علامة تعجب</span></div></div>
+    <div class="sym"><span class="sym-char">★</span><div class="sym-info"><b>كثير بالاختبار</b><span>نقطة تكررت بأسئلة سابقة</span><span class="how">رسم: نجمة بسيطة (6 خطوط)</span></div></div>
+    <div class="sym"><span class="sym-char">؟</span><div class="sym-info"><b>سؤال فعلي</b><span>نقطة ما عندك جوابها، تبيها توضح لاحقاً من المعلم أو المصدر</span><span class="how">رسم: علامة استفهام عادية</span></div></div>
+    <div class="sym"><span class="sym-char">؟؟</span><div class="sym-info"><b>فاتني تسجيله</b><span>محتوى قاله المعلم أو كان بالسبورة وما لحقت تكتبه — ترجع له من زميل أو تسجيل الحصة</span><span class="how">رسم: علامتي استفهام بسرعة ورا بعض</span></div></div>
+    <div class="sym"><span class="sym-char">○</span><div class="sym-info"><b>مفهوم / عقدة</b><span>في خرائط المفاهيم</span><span class="how">رسم: دائرة بدون رفع القلم</span></div></div>
+    <div class="sym"><span class="sym-char">□</span><div class="sym-info"><b>تعريف / قاعدة ثابتة</b><span>مربع حول التعريفات المهمة</span><span class="how">رسم: مربع بسيط</span></div></div>
+    <div class="sym"><span class="sym-char">✕</span><div class="sym-info"><b>استثناء / لا ينطبق هنا</b><span>جنب القاعدة مباشرة</span><span class="how">رسم: خطان متقاطعان</span></div></div>
+  </div>
+
+  <div class="note blue" style="margin-top:20px;">
+    <b>الألوان الموحّدة (اختياري):</b> أسود/أزرق = المحتوى الأساسي · أحمر = أخطاء وتحذيرات · أخضر = ربط ومقارنة · أصفر/برتقالي = معادلات وأسئلة اختبار. الهدف: تعرف فين تنظر بسرعة من مسافة.
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= REPRESENTATION CHOICE ======= -->
+<section id="s7">
+  <span class="tag">القسم ٧</span>
+  <h2>كيف تختار التمثيل المناسب</h2>
+  <p class="section-lede">سؤال واحد قبل الرسم: ما طبيعة العلاقة في هذه المعلومات؟</p>
+  <div class="sym-grid">
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">↗</span><div class="sym-info"><b>سبب ← نتيجة</b><span>ظاهرة لها مسبّب ونتيجة</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">⇄</span><div class="sym-info"><b>خريطة مفاهيم</b><span>مفاهيم بعلاقات متعددة</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">▤</span><div class="sym-info"><b>جدول مقارنة</b><span>فروقات بين عناصر متشابهة</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">∑</span><div class="sym-info"><b>معادلة + بطاقة ٨ أسئلة</b><span>علاقة رياضية بين متغيرات</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">⤴</span><div class="sym-info"><b>رسم بياني</b><span>كيف يتغير شي مع شي ثاني</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">◇</span><div class="sym-info"><b>شجرة تصنيف</b><span>تصنيف هرمي (أنواع تحت أنواع)</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">→</span><div class="sym-info"><b>فلوتشارت</b><span>خطوات متسلسلة أو قرارات</span></div></div>
+    <div class="sym"><span class="sym-char" style="font-size:.9rem;">T</span><div class="sym-info"><b>نص قصير</b><span>حقيقة بسيطة ما تحتاج تعقيد</span></div></div>
+  </div>
+  <h3 style="margin-top:34px;margin-bottom:14px;">اسأل نفسك بالترتيب — أول سؤال ينطبق يحسم الاختيار</h3>
+  <div class="decision-steps">
+    <div class="dstep"><span class="dnum">١</span><div><b>فيه ترتيب أو تسلسل خطوات؟</b><span>لو إيه ← فلوتشارت. مثال: خطوات حل معادلة، خوارزمية بحث، بروتوكول أمني.</span></div></div>
+    <div class="dstep"><span class="dnum">٢</span><div><b>فيه تصنيف أو أنواع تحت أنواع؟</b><span>لو إيه ← شجرة تصنيف. مثال: أنواع الهجمات السيبرانية، أنواع الروابط الكيميائية.</span></div></div>
+    <div class="dstep"><span class="dnum">٣</span><div><b>فيه سبب واضح ونتيجة واحدة؟</b><span>لو إيه ← سبب-نتيجة. مثال: زيادة الحرارة ← زيادة سرعة التفاعل.</span></div></div>
+    <div class="dstep"><span class="dnum">٤</span><div><b>أقارن بين عدة عناصر بعدة معايير؟</b><span>لو إيه ← جدول مقارنة. مثال: أنواع الذاكرة بالحاسب، الروابط الأيونية مقابل التساهمية.</span></div></div>
+    <div class="dstep"><span class="dnum">٥</span><div><b>فيه متغيرات مرتبطة برمز وأرقام؟</b><span>لو إيه ← معادلة + بطاقة الأسئلة الثمانية (القسم ١١).</span></div></div>
+    <div class="dstep"><span class="dnum">٦</span><div><b>فيه محوران وشي يتغير مع شي؟</b><span>لو إيه ← رسم بياني (القسم ١٢ يشرح التطبيق بالتفصيل).</span></div></div>
+    <div class="dstep"><span class="dnum">٧</span><div><b>فيه مفاهيم متعددة مترابطة بلا ترتيب واضح؟</b><span>لو إيه ← خريطة مفاهيم.</span></div></div>
+    <div class="dstep"><span class="dnum">٨</span><div><b>ولا شي من هذا ينطبق؟</b><span>خلّها نص قصير — قسرها برسم يضيّع وقتك بلا فايدة إضافية.</span></div></div>
+  </div>
+
+  <h3 style="margin-top:34px;margin-bottom:14px;">كلمات بالنص تدلّك على النوع مباشرة</h3>
+  <div class="tbl-wrap">
+    <table class="wrap-text">
+      <thead><tr><th>لو شفت بالنص كلمة...</th><th>غالباً تحتاج</th></tr></thead>
+      <tbody>
+        <tr><td>"يؤدي إلى" / "بسبب" / "نتيجة لـ"</td><td class="good">سبب ← نتيجة</td></tr>
+        <tr><td>"أولاً... ثم... بعدين" / "الخطوات"</td><td class="good">فلوتشارت</td></tr>
+        <tr><td>"يختلف عن" / "بالمقارنة مع" / "على عكس"</td><td class="good">جدول مقارنة</td></tr>
+        <tr><td>"يتناسب مع" / "يزيد كلما" / محوران</td><td class="good">رسم بياني</td></tr>
+        <tr><td>"أنواعه" / "ينقسم إلى" / "من فئات"</td><td class="good">شجرة تصنيف</td></tr>
+        <tr><td>سنوات / تواريخ / "بعدها بـ"</td><td class="good">خط زمني</td></tr>
+        <tr><td>رمز + متغيرات + وحدات</td><td class="good">معادلة</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note blue" style="margin-top:18px;">إذا مرّيت على كل الأسئلة وما وجدت تطابقاً واضحاً — هذا نفسه مؤشر إنها معلومة بسيطة، اكتبها نصاً وخلاص.</div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= MAP TYPES ======= -->
+<section id="s8">
+  <span class="tag">القسم ٨ — أنواع الخرائط</span>
+  <h2>٧ أنواع خرائط — وأي مادة تناسب كل نوع</h2>
+  <p class="section-lede">الخريطة الذهنية مو نوع واحد. اختر حسب طبيعة المعلومة لا حسب "شو يبان أحلى".</p>
+  <div class="map-grid">
+    <!-- spider -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <circle cx="140" cy="33" r="17" fill="none" stroke="#f2c744" stroke-width="1.8"/>
+        <text x="140" y="37" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="8">TOPIC</text>
+        <g stroke="#cfd8ce" stroke-width="1.3" fill="none">
+          <line x1="140" y1="16" x2="140" y2="5"/><line x1="152" y1="22" x2="166" y2="13"/><line x1="157" y1="33" x2="171" y2="33"/>
+          <line x1="152" y1="44" x2="166" y2="53"/><line x1="128" y1="44" x2="114" y2="53"/><line x1="123" y1="33" x2="109" y2="33"/>
+          <line x1="128" y1="22" x2="114" y2="13"/>
+        </g>
+        <circle cx="140" cy="4" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/><circle cx="169" cy="12" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/>
+        <circle cx="174" cy="33" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/><circle cx="169" cy="54" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/>
+        <circle cx="111" cy="54" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/><circle cx="106" cy="33" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/>
+        <circle cx="111" cy="12" r="5" fill="#1f3d2e" stroke="#cfd8ce" stroke-width="1"/>
+      </svg>
+      <h3>الشعاعية (Spider Map)</h3>
+      <p>موضوع مركزي + أفكار تتفرع بدون ترتيب هرمي. للاستكشاف الأولي.</p>
+      <span class="fit-lbl">✦ متى تستخدمها</span>
+      <p>سؤال "وش أعرف عن هذا الدرس؟" — قبل البدء، أو عصف ذهني.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>دراسات اجتماعية</span><span>قرآن كريم</span><span>كتابات لغوية</span></div>
+    </div>
+    <!-- concept map -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <rect x="25" y="22" width="48" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/>
+        <rect x="116" y="6" width="48" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/>
+        <rect x="116" y="40" width="48" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/>
+        <rect x="207" y="22" width="48" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/>
+        <line x1="73" y1="32" x2="116" y2="16" stroke="#cfd8ce" stroke-width="1.1"/><line x1="73" y1="32" x2="116" y2="50" stroke="#cfd8ce" stroke-width="1.1"/>
+        <line x1="164" y1="16" x2="207" y2="32" stroke="#cfd8ce" stroke-width="1.1"/><line x1="164" y1="50" x2="207" y2="32" stroke="#cfd8ce" stroke-width="1.1"/>
+        <text x="49" y="35" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">A</text>
+        <text x="140" y="20" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">B</text>
+        <text x="140" y="54" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">C</text>
+        <text x="231" y="35" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">D</text>
+        <text x="88" y="20" fill="#cfd8ce" font-family="Space Mono" font-size="6">يؤدي</text>
+        <text x="88" y="45" fill="#cfd8ce" font-family="Space Mono" font-size="6">يعتمد</text>
+      </svg>
+      <h3>خريطة المفاهيم (Concept Map)</h3>
+      <p>عقد مرتبطة بعلاقات مسمّاة. الأقوى في توضيح "ليش" لا "وش".</p>
+      <span class="fit-lbl">✦ متى تستخدمها</span>
+      <p>مفاهيم تتفاعل مع بعضها — بعد الفهم الأولي وليس قبله.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>فيزياء</span><span>كيمياء</span><span>أمن سيبراني</span><span>إلكترونيات</span></div>
+    </div>
+    <!-- tree -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <rect x="106" y="4" width="68" height="17" rx="3" fill="none" stroke="#f2c744" stroke-width="1.6"/>
+        <text x="140" y="16" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="7">الفئة الرئيسية</text>
+        <line x1="140" y1="21" x2="60" y2="40" stroke="#cfd8ce" stroke-width="1.1"/><line x1="140" y1="21" x2="140" y2="40" stroke="#cfd8ce" stroke-width="1.1"/><line x1="140" y1="21" x2="220" y2="40" stroke="#cfd8ce" stroke-width="1.1"/>
+        <rect x="22" y="40" width="76" height="17" rx="3" fill="none" stroke="#cfd8ce" stroke-width="1.2"/><rect x="102" y="40" width="76" height="17" rx="3" fill="none" stroke="#cfd8ce" stroke-width="1.2"/><rect x="182" y="40" width="76" height="17" rx="3" fill="none" stroke="#cfd8ce" stroke-width="1.2"/>
+        <text x="60" y="52" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">نوع أ</text><text x="140" y="52" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">نوع ب</text><text x="220" y="52" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">نوع ج</text>
+      </svg>
+      <h3>شجرة التصنيف (Tree)</h3>
+      <p>هرمية: فئة رئيسية → أنواع → أنواع فرعية.</p>
+      <span class="fit-lbl">✦ متى تستخدمها</span>
+      <p>"أنواع X شنو؟" — تصنيف فئات أو عناصر.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>أمن سيبراني (أنواع الهجمات)</span><span>هياكل بيانات</span><span>كيمياء</span></div>
+    </div>
+    <!-- flowchart -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <rect x="10" y="22" width="50" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/><text x="35" y="35" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">بداية</text>
+        <line x1="60" y1="32" x2="80" y2="32" stroke="#cfd8ce" stroke-width="1.3"/><polygon points="78,28 90,32 78,36" fill="#cfd8ce"/>
+        <polygon points="115,20 135,32 115,44" fill="none" stroke="#f2c744" stroke-width="1.4"/><text x="125" y="35" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="7">?</text>
+        <line x1="135" y1="32" x2="158" y2="32" stroke="#cfd8ce" stroke-width="1.2"/><line x1="125" y1="44" x2="125" y2="58" stroke="#e8735c" stroke-width="1.1" stroke-dasharray="3 2"/><text x="132" y="62" fill="#e8735c" font-family="Space Mono" font-size="6">لا</text>
+        <rect x="158" y="22" width="50" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/><text x="183" y="35" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">خطوة</text>
+        <line x1="208" y1="32" x2="228" y2="32" stroke="#cfd8ce" stroke-width="1.2"/><rect x="228" y="22" width="45" height="20" rx="3" fill="none" stroke="#7fb2e0" stroke-width="1.5"/><text x="250" y="35" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">نهاية</text>
+      </svg>
+      <h3>الفلوتشارت</h3>
+      <p>خطوات متسلسلة مع نقاط قرار. يُظهر الترتيب والشروط.</p>
+      <span class="fit-lbl">✦ متى تستخدمه</span>
+      <p>خوارزميات، خطوات حل مسألة، عمليات لها مراحل.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>هياكل بيانات والخوارزميات</span><span>رياضيات</span><span>إلكترونيات</span></div>
+    </div>
+    <!-- comparison -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <rect x="18" y="8" width="244" height="52" rx="3" fill="none" stroke="#cfd8ce" stroke-width="1.1"/>
+        <line x1="18" y1="24" x2="262" y2="24" stroke="#cfd8ce" stroke-width="0.9"/><line x1="90" y1="8" x2="90" y2="60" stroke="#cfd8ce" stroke-width="0.9"/><line x1="176" y1="8" x2="176" y2="60" stroke="#cfd8ce" stroke-width="0.9"/>
+        <text x="54" y="19" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="7">معيار</text><text x="133" y="19" text-anchor="middle" fill="#7fb2e0" font-family="Space Mono" font-size="7">X</text><text x="219" y="19" text-anchor="middle" fill="#e8735c" font-family="Space Mono" font-size="7">Y</text>
+        <text x="54" y="36" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">بنية</text><text x="54" y="50" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">استخدام</text>
+        <text x="133" y="36" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">—</text><text x="219" y="36" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="6">—</text>
+      </svg>
+      <h3>جدول المقارنة</h3>
+      <p>عدة عناصر × عدة معايير. أسرع طريقة لاكتشاف الفروقات الدقيقة.</p>
+      <span class="fit-lbl">✦ متى تستخدمه</span>
+      <p>"قارن بين X وY" — أو أنواع متعددة لنفس الظاهرة.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>كيمياء (روابط)</span><span>هياكل بيانات (قوائم، أشجار)</span><span>فيزياء</span></div>
+    </div>
+    <!-- cause effect -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <ellipse cx="55" cy="33" rx="38" ry="15" fill="none" stroke="#cfd8ce" stroke-width="1.5"/><text x="55" y="37" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">سبب</text>
+        <line x1="93" y1="33" x2="155" y2="33" stroke="#cfd8ce" stroke-width="1.8"/><polygon points="153,28 165,33 153,38" fill="#f2c744"/>
+        <ellipse cx="210" cy="33" rx="52" ry="18" fill="none" stroke="#f2c744" stroke-width="1.8"/><text x="210" y="37" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="8">نتيجة</text>
+        <text x="32" y="12" fill="#e8735c" font-family="Space Mono" font-size="7">سبب ٢</text>
+        <line x1="55" y1="18" x2="120" y2="30" stroke="#e8735c" stroke-width="1.1" stroke-dasharray="3 2"/>
+      </svg>
+      <h3>سبب ← نتيجة</h3>
+      <p>سلسلة التسلسل: ظاهرة ← سببها ← أسبابها الجذرية.</p>
+      <span class="fit-lbl">✦ متى تستخدمها</span>
+      <p>ظواهر فيزيائية/كيميائية، ثغرات أمنية، أحداث تاريخية.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>فيزياء</span><span>كيمياء</span><span>أمن سيبراني</span><span>دراسات</span></div>
+    </div>
+    <!-- timeline -->
+    <div class="mcard">
+      <svg viewBox="0 0 280 65" style="width:100%;height:65px;margin-bottom:10px;">
+        <line x1="18" y1="34" x2="265" y2="34" stroke="#cfd8ce" stroke-width="1.8"/><polygon points="263,29 275,34 263,39" fill="#cfd8ce"/>
+        <circle cx="50" cy="34" r="5" fill="#7fb2e0"/><circle cx="115" cy="34" r="5" fill="#7fb2e0"/><circle cx="180" cy="34" r="6" fill="#f2c744"/><circle cx="245" cy="34" r="5" fill="#e8735c"/>
+        <text x="50" y="21" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">حدث ١</text><text x="115" y="21" text-anchor="middle" fill="#cfd8ce" font-family="Space Mono" font-size="7">حدث ٢</text>
+        <text x="180" y="20" text-anchor="middle" fill="#f2c744" font-family="Space Mono" font-size="7">نقطة تحول</text><text x="245" y="21" text-anchor="middle" fill="#e8735c" font-family="Space Mono" font-size="7">اليوم</text>
+      </svg>
+      <h3>الخط الزمني</h3>
+      <p>أحداث أو مراحل مرتبة بالتسلسل. الأسهل استرجاعاً لمواد التاريخ.</p>
+      <span class="fit-lbl">✦ متى تستخدمه</span>
+      <p>تسلسل تاريخي، مراحل تطور ظاهرة أو بروتوكول أمني.</p>
+      <span class="fit-lbl">✦ مواد عزام</span>
+      <div class="stags"><span>دراسات اجتماعية</span><span>تاريخ تطور الأمن السيبراني</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= AFTER LESSON ======= -->
+<section id="s9">
+  <span class="tag blue">القسم ٩ — الخريطة بعد الدرس</span>
+  <h2>ممكن تعمل خريطة بعد كل درس — بس بشرط واحد</h2>
+  <p class="section-lede">التبسيط البصري بعد الدرس خطوة صح ومهمة — المشكلة فقط لما تعتقد إنها وحدها كافية للمراجعة.</p>
+  <div class="split">
+    <div class="sp good">
+      <h4>✔ مرحلة الفهم (المصدر مفتوح)</h4>
+      <ul>
+        <li>ترسم وأنت تفهم الدرس لأول مرة</li>
+        <li>تبسّط المفاهيم بكلامك وترسم العلاقات كما تفهمها</li>
+        <li>الهدف: تحوّل المعلومة الخام لبنية تقدر تفكر فيها</li>
+        <li>هنا المصدر مفتوح = طبيعي ومطلوب</li>
+        <li><b>النتيجة:</b> شيت تبسيط أولي (يُحفظ بالمسوّدة)</li>
+      </ul>
+    </div>
+    <div class="sp bad">
+      <h4>✘ الخطأ: تعتقد إنها كافية للمراجعة</h4>
+      <ul>
+        <li>لو اكتفيت بها ولم تسترجع = ما ذاكرت فعلاً</li>
+        <li>لو فتحتها وقرأتها = إعادة قراءة سلبية</li>
+        <li>الدماغ تعلّم شكل الخريطة، مو محتواها</li>
+        <li>هذا "وهم التعلم" — تحسّ إنك ذاكرت وما ذاكرت</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:20px;border:1px solid var(--grid-s);border-radius:var(--r);padding:var(--pad);">
+    <h4 style="margin-bottom:16px;">المسار الصح: مرحلتان، مو مرحلة وحدة</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:0;align-items:stretch;">
+      <div style="flex:1;min-width:200px;padding:14px 16px;border:1px dashed rgba(127,178,224,.4);border-radius:8px 0 0 8px;background:rgba(127,178,224,.05);">
+        <span style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--blue);display:block;margin-bottom:6px;">المرحلة ١ — بعد الدرس</span>
+        <b style="display:block;margin-bottom:6px;">خريطة التبسيط</b>
+        <span style="font-size:.82rem;color:var(--chalk-dim);">المصدر مفتوح. هدفك الفهم والبنية. اختر النوع المناسب. تكتب بالمسوّدة.</span>
+      </div>
+      <div style="display:flex;align-items:center;padding:0 10px;color:var(--yellow);font-size:1.3rem;">→</div>
+      <div style="flex:1;min-width:200px;padding:14px 16px;border:1px dashed rgba(242,199,68,.4);border-radius:0 8px 8px 0;background:rgba(242,199,68,.05);">
+        <span style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--yellow);display:block;margin-bottom:6px;">المرحلة ٢ — بعد ساعة أو يوم</span>
+        <b style="display:block;margin-bottom:6px;">خريطة الاسترجاع (الشيت الرئيسي)</b>
+        <span style="font-size:.82rem;color:var(--chalk-dim);">المصدر مغلق. تبني من ذاكرتك. ثم تصحح. هذه المراجعة الفعلية.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= CHINESE B2 ======= -->
+<section id="s10">
+  <span class="tag coral">القسم ١٠ — تحليل</span>
+  <h2>الطلاب الصينيون وB2 — وش قاعدين يكتبون؟ وهل طريقتهم صح؟</h2>
+  <p class="section-lede">جواب مش إيه أو لا — فيه جزء صح وجزء غلط. يعتمد كلياً على كيف بُني الشيت.</p>
+  <div class="split">
+    <div class="sp good">
+      <h4>✔ الجزء الصح</h4>
+      <ul>
+        <li><b>ترميز مزدوج حقيقي:</b> معادلة + رسمها البياني + مثالها في مكان واحد</li>
+        <li><b>ربط مقصود:</b> الباب ٣ يعتمد على معادلة الباب ١</li>
+        <li><b>تعرض بصري متكرر:</b> الشيت معلّق على الحائط يشوفه كل يوم</li>
+        <li><b>الأخطاء بلون مختلف:</b> جنب القاعدة مباشرة</li>
+        <li><b>خريطة الوحدة:</b> يربط كل الفصول في صورة واحدة كبيرة</li>
+      </ul>
+    </div>
+    <div class="sp bad">
+      <h4>✘ الجزء الغلط (اللي ما تشوفه الصور)</h4>
+      <ul>
+        <li><b>لو كتبوه والكتاب مفتوح:</b> نسخ جمالي لا استرجاع</li>
+        <li><b>المعادلة بلا فهم:</b> كتابة الصيغة بدون شرح المتغيرات والشروط = حفظ أعمى</li>
+        <li><b>النظر ≠ مراجعة:</b> يشوفه كل يوم مو نفس الشي يسترجعه</li>
+        <li><b>وهم الإنجاز:</b> "ملأت B2" يحسّسك ذاكرت. الفائدة في الاسترجاع مو الكتابة</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:20px;"><b>الخلاصة:</b> ورق B2 ممتلئ بمعادلات ورسوم = صح لو بُني بعد الاسترجاع وليس من الكتاب مباشرة. الفرق الحاسم: هل يغطّيه ويحاول يسترجعه كل مراجعة؟ لو إيه = طريقة صحيحة. لو بس يقرأه = خط جميل.</div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= EQUATION CARD ======= -->
+<section id="s11">
+  <span class="tag">القسم ١١ — نموذج معبّأ</span>
+  <h2>بطاقة معادلة مكتملة — قلّدها بكل مادة</h2>
+  <p class="section-lede">هذا نموذج فعلي لمعادلة تمرّ على الأسئلة الثمانية. طبّقه على معادلات رياضيات وكيمياء وإلكترونيات وفيزياء.</p>
+  <div class="eq-card">
+    <div class="eq-main">F = ma</div>
+    <div class="eq-list">
+      <div><span class="eq-q">① تعني شنو بالكلام؟</span><span class="eq-a">القوة المؤثرة = كتلة الجسم × تسارعه. كلما زادت القوة أو قلّت الكتلة، زاد التسارع.</span></div>
+      <div><span class="eq-q">② المتغيرات؟</span><span class="eq-a"><b style="color:var(--chalk);">F</b> = قوة (N) · <b style="color:var(--chalk);">m</b> = كتلة (kg) · <b style="color:var(--chalk);">a</b> = تسارع (m/s²)</span></div>
+      <div><span class="eq-q">③ علاقة المتغيرات؟</span><span class="eq-a">F ∝ a (طردية بثبات m) · a ∝ 1/m (عكسية بثبات F)</span></div>
+      <div><span class="eq-q">④ الوحدات؟</span><span class="eq-a">F بالنيوتن (N = kg·m/s²) · m بـ kg · a بـ m/s²</span></div>
+      <div><span class="eq-q">⑤ شروط التطبيق؟</span><span class="eq-a">أجسام صلبة بسرعات أقل من سرعة الضوء بكثير. لا تنطبق على الجسيمات دون الذرية.</span></div>
+      <div><span class="eq-q">⑥ امتى أستخدمها؟</span><span class="eq-a">إيجاد قوة محصلة، أو تسارع جسم معروفة كتلته وقوته، أو كتلة بمعرفة F وa.</span></div>
+      <div><span class="eq-q">⑦ كلمات السؤال؟</span><span class="eq-a">"أوجد القوة اللازمة" · "احسب التسارع" · "تأثير قوة على جسم"</span></div>
+      <div><span class="eq-q">⑧ رسم بياني يوضحها؟</span><span class="eq-a">F عكس a بثبات m = خط مستقيم ميله = m. a عكس m بثبات F = منحنى تناقص.</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= GRAPHS ACROSS SUBJECTS ======= -->
+<section id="s12">
+  <span class="tag green">القسم ١٢</span>
+  <h2>الرسوم البيانية — كيف تطبقها بمعظم المواد</h2>
+  <p class="section-lede">نفس الأسئلة الست تنطبق على أي رسم بغض النظر عن المادة. الفرق بس في وش يمثله كل محور.</p>
+
+  <div class="decision-steps" style="margin-bottom:30px;">
+    <div class="dstep"><span class="dnum">١</span><div><b>وش على المحور السيني والصادي؟</b><span>حدد المتغير المستقل (السيني) والتابع (الصادي) قبل ما ترسم أي نقطة.</span></div></div>
+    <div class="dstep"><span class="dnum">٢</span><div><b>الميل يعني شنو هنا بالتحديد؟</b><span>بالفيزياء= تسارع أو سرعة. بالكيمياء= معدل تفاعل. بالبرمجة= معدل نمو زمن التنفيذ.</span></div></div>
+    <div class="dstep"><span class="dnum">٣</span><div><b>نقاط التقاطع تعني شنو؟</b><span>تقاطع مع الصادي= القيمة عند البداية. تقاطع مع السيني= متى تصل القيمة للصفر.</span></div></div>
+    <div class="dstep"><span class="dnum">٤</span><div><b>لو غيّرت متغير ثابت، الرسم يتحرك كيف؟</b><span>تخيّل: لو زادت الكتلة بمعادلة F=ma، ميل الخط يتغير كيف؟</span></div></div>
+    <div class="dstep"><span class="dnum">٥</span><div><b>ارسم المنحنى قبل ما تشوف الجواب</b><span>خمّن الشكل من العلاقة (طردية=خط، عكسية=منحنى هابط) قبل الرسم الفعلي — هذا اختبار فهم بحد ذاته.</span></div></div>
+    <div class="dstep"><span class="dnum">٦</span><div><b>كيف يجيك بصيغة سؤال اختباري؟</b><span>غالباً: "صف العلاقة بين..." أو "فسّر سبب الميل" أو "احسب القيمة عند نقطة من الرسم".</span></div></div>
+  </div>
+
+  <h3 style="margin-bottom:14px;">التطبيق حسب المادة</h3>
+  <div class="tbl-wrap" style="margin-bottom:30px;">
+    <table class="wrap-text">
+      <thead><tr><th>المادة</th><th>مثال رسم شائع</th><th>الميل يمثل</th><th>نقطة التقاطع تمثل</th></tr></thead>
+      <tbody>
+        <tr><td>فيزياء</td><td>السرعة-الزمن (v-t)</td><td>التسارع</td><td>السرعة الابتدائية</td></tr>
+        <tr><td>فيزياء</td><td>القوة-التسارع (F-a)</td><td>الكتلة (ثابتة)</td><td>الصفر (بلا قوة= بلا تسارع)</td></tr>
+        <tr><td>كيمياء</td><td>تركيز المادة - الزمن</td><td>معدل التفاعل (سرعته)</td><td>التركيز الابتدائي</td></tr>
+        <tr><td>رياضيات</td><td>أي دالة خطية y=mx+b</td><td>معدل التغير m</td><td>b = القيمة عند x=٠</td></tr>
+        <tr><td>هياكل بيانات</td><td>حجم المدخلات - زمن التنفيذ</td><td>كفاءة الخوارزمية O(n)</td><td>الزمن الثابت الأساسي</td></tr>
+        <tr><td>إلكترونيات</td><td>الجهد-التيار (قانون أوم)</td><td>المقاومة R</td><td>الصفر (بلا جهد= بلا تيار)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="curve-panel">
+    <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="rgba(245,242,230,0.08)" stroke-width="1">
+        <line x1="50" y1="15" x2="50" y2="225"/>
+        <line x1="50" y1="225" x2="670" y2="225"/>
+      </g>
+      <text x="50" y="245" fill="#cfd8ce" font-family="Space Mono" font-size="11" text-anchor="middle">n (حجم المدخلات)</text>
+      <text x="20" y="120" fill="#cfd8ce" font-family="Space Mono" font-size="10" text-anchor="middle" transform="rotate(-90 20 120)">عدد العمليات</text>
+      <!-- O(1) flat -->
+      <line x1="50" y1="205" x2="660" y2="205" stroke="#6dbf8e" stroke-width="2.2"/>
+      <text x="665" y="209" fill="#6dbf8e" font-family="Space Mono" font-size="11">O(1)</text>
+      <!-- O(log n) -->
+      <path d="M50,200 C 150,170 350,140 660,120" fill="none" stroke="#7fb2e0" stroke-width="2.2"/>
+      <text x="665" y="124" fill="#7fb2e0" font-family="Space Mono" font-size="11">O(log n)</text>
+      <!-- O(n) linear -->
+      <line x1="50" y1="205" x2="660" y2="35" stroke="#f2c744" stroke-width="2.2"/>
+      <text x="665" y="39" fill="#f2c744" font-family="Space Mono" font-size="11">O(n)</text>
+      <!-- O(n^2) -->
+      <path d="M50,205 C 250,200 400,90 500,15" fill="none" stroke="#e8735c" stroke-width="2.2"/>
+      <text x="505" y="18" fill="#e8735c" font-family="Space Mono" font-size="11">O(n²)</text>
+    </svg>
+    <div class="curve-legend">
+      <span><span class="dot" style="background:#6dbf8e"></span> ثابت — لا يتأثر بحجم المدخلات</span>
+      <span><span class="dot" style="background:#7fb2e0"></span> لوغاريتمي — بحث ثنائي مثلاً</span>
+      <span><span class="dot" style="background:#f2c744"></span> خطي — يمر على كل عنصر مرة</span>
+      <span><span class="dot" style="background:#e8735c"></span> تربيعي — حلقة داخل حلقة</span>
+    </div>
+  </div>
+  <div class="note green" style="margin-top:18px;"><b>كيف تطبقه أفضل:</b> لا تحفظ شكل المنحنى — اشتقه من المعادلة أو الكود كل مرة. غطِّ الرسم وحاول ترسمه من العلاقة بس، ثم قارن. لو صح من أول مرة = فهمت العلاقة فعلاً مو حفظت شكلها فقط.</div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= COMPLETE WORKED EXAMPLES ======= -->
+<section id="s13">
+  <span class="tag coral">القسم ١٣ — أمثلة كاملة مطبّقة</span>
+  <h2>مثال حي: درس، فصل، ووحدة — على نفس الموضوع</h2>
+  <p class="section-lede">حتى يتضح الفرق بين المستويات الثلاثة، هذا نفس موضوع الفيزياء (قوانين نيوتن) مبني على المستويات الثلاثة بمحتوى حقيقي، مو حقول فاضية.</p>
+
+  <h3 style="margin:30px 0 14px;">١) درس كامل (A4 أفقي) — "قانون نيوتن الثاني"</h3>
+  <div style="border:1.5px solid var(--blue);border-radius:var(--r);padding:var(--pad);background:rgba(127,178,224,.04);display:grid;grid-template-columns:1fr 1.6fr;gap:18px;">
+    <div style="border-inline-end:1px dashed var(--grid-s);padding-inline-end:16px;">
+      <span class="eq-q">السؤال / المفهوم</span>
+      <p style="margin-top:8px;font-size:.95rem;">وش العلاقة بين القوة المؤثرة على جسم وتسارعه؟</p>
+    </div>
+    <div>
+      <span class="eq-q">الجواب (يُكتب من الذاكرة، بعد التغطية)</span>
+      <p style="margin-top:8px;font-size:.9rem;color:var(--chalk-dim);">قانون نيوتن الثاني: F = ma. القوة المحصلة على جسم تساوي كتلته × تسارعه. كلما زادت القوة بثبات الكتلة، زاد التسارع بنفس النسبة (علاقة طردية).</p>
+      <p style="margin-top:10px;font-size:.82rem;color:var(--coral);">⚠ خطأ شائع: خلط الكتلة (ثابتة، بالكيلوجرام) بالوزن (يتغير بالجاذبية، بالنيوتن).</p>
+    </div>
+  </div>
+
+  <h3 style="margin:34px 0 14px;">٢) فصل كامل (A3) — "قوانين نيوتن الثلاثة"</h3>
+  <div class="sheet-wrap">
+    <div class="sgrid">
+      <div class="szone title-z"><h5>الفصل: قوانين نيوتن للحركة</h5></div>
+      <div class="szone tall"><span class="zn">المفاهيم الأساسية</span><small>القانون الأول (القصور الذاتي) ⇢ يعتمد عليه ⇢ القانون الثاني (F=ma) → يؤدي إلى → القانون الثالث (الفعل ورد الفعل). الجسم الساكن يبقى ساكناً إلا بقوة خارجية.</small></div>
+      <div class="szone tall"><span class="zn">المعادلات</span><small>F = ma (الثاني) · F₁ = -F₂ (الثالث) · ΣF = 0 عند السكون (الأول). راجع بطاقة F=ma بالقسم ١١.</small></div>
+      <div class="szone tall"><span class="zn">الرسم البياني</span><small>F مقابل a بثبات m: خط مستقيم يمر بالأصل، ميله = m. ليش خط مستقيم؟ لأن العلاقة طردية بمعامل ثابت.</small></div>
+      <div class="szone tall"><span class="zn">مثال محلول</span><small>① المعطيات: m=٥kg، F=٢٠N · ② المطلوب: a · ③ الحل: a=F/m=٤m/s² · ④ التحقق: N/kg=m/s² ✓</small></div>
+      <div class="szone connect full"><span class="zn">الربط بمواضيع أخرى</span><small>⇢ يعتمد على: مفهوم القوة المحصلة (الفصل السابق) · → يؤدي إلى: فصل الزخم (القانون الثالث أساس حفظ الزخم)</small></div>
+      <div class="szone mistakes"><span class="zn">⚠ أخطاء شائعة</span><small>خلط الكتلة بالوزن · نسيان إن القوة متجه له اتجاه لا عدد بس</small></div>
+      <div class="szone unclear"><span class="zn">? نقاط غير واضحة</span><small>؟ ليش رد الفعل ما يلغي القوة الأصلية إذا متساويين ومتعاكسين؟</small></div>
+    </div>
+  </div>
+
+  <h3 style="margin:34px 0 14px;">٣) وحدة كاملة (B2) — "الحركة والقوى"</h3>
+  <div style="border:2px dashed var(--grid-s);border-radius:14px;padding:18px;">
+    <div style="text-align:center;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--coral);margin-bottom:16px;">الوحدة الثالثة — الحركة والقوى</div>
+    <div style="display:flex;flex-wrap:wrap;gap:0;align-items:stretch;">
+      <div style="flex:1;min-width:150px;border:1.5px solid rgba(127,178,224,.4);border-radius:8px;padding:12px;background:rgba(127,178,224,.05);">
+        <b style="font-size:.85rem;">الفصل ١: الحركة المستقيمة</b>
+        <p style="font-size:.75rem;color:var(--chalk-dim);margin-top:6px;">v=d/t · a=Δv/Δt · ★ أساس لكل الوحدة</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;padding:0 8px;color:var(--yellow);font-size:1.1rem;">→</div>
+      <div style="flex:1;min-width:150px;border:1.5px solid rgba(242,199,68,.4);border-radius:8px;padding:12px;background:rgba(242,199,68,.05);">
+        <b style="font-size:.85rem;">الفصل ٢: قوانين نيوتن</b>
+        <p style="font-size:.75rem;color:var(--chalk-dim);margin-top:6px;">F=ma · يحتاج مفهوم التسارع من الفصل ١</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;padding:0 8px;color:var(--yellow);font-size:1.1rem;">→</div>
+      <div style="flex:1;min-width:150px;border:1.5px solid rgba(109,191,142,.4);border-radius:8px;padding:12px;background:rgba(109,191,142,.05);">
+        <b style="font-size:.85rem;">الفصل ٣: الشغل والطاقة</b>
+        <p style="font-size:.75rem;color:var(--chalk-dim);margin-top:6px;">W=Fd · KE=½mv² · يبني على القوة من الفصل ٢</p>
+      </div>
+    </div>
+    <div style="margin-top:18px;padding:14px 16px;border:1px dashed rgba(232,115,92,.4);border-radius:8px;background:rgba(232,115,92,.05);">
+      <b style="color:var(--coral);font-size:.85rem;">⚠ أخطاء على مستوى الوحدة:</b>
+      <span style="font-size:.8rem;color:var(--chalk-dim);"> خلط الشغل بالقوة (W يحتاج إزاحة، F لا يحتاجها) · نسيان إن الطاقة الحركية تعتمد على مربع السرعة لا السرعة نفسها</span>
+    </div>
+    <div style="margin-top:10px;padding:14px 16px;border:1px dashed rgba(242,199,68,.4);border-radius:8px;background:rgba(242,199,68,.05);">
+      <b style="color:var(--yellow);font-size:.85rem;">سؤال مراجعة شامل:</b>
+      <span style="font-size:.8rem;color:var(--chalk-dim);"> كيف تربط قانون نيوتن الثاني (F=ma) بمعادلة الشغل (W=Fd)؟ وش العلاقة بين القوة المحصلة وتغيّر الطاقة الحركية؟</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= NOTEBOOK SYSTEM ======= -->
+<section id="s14">
+  <span class="tag blue">القسم ١٤ — نظام الدفتر اليومي</span>
+  <h2>دفتر الحصة (النوتة) — غير الشيتات الرئيسية</h2>
+  <p class="section-lede">الدفتر أداة التقاط سريع أثناء الحصة، مو أداة مراجعة. هذا التقسيم مصمم خصيصاً لعزام وفاطمة عشان يقدرون يتبادلون الملاحظات ويفهمونها بسرعة لو أحد غاب عن حصة.</p>
+
+  <div class="nb-page">
+    <div class="nb-grid">
+      <div class="nb-side">عمود<br>الرموز<br>★ ؟<br>؟؟ ⚠</div>
+      <div class="nb-main">
+        <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--yellow);margin-bottom:10px;">المادة · التاريخ · رقم الحصة</div>
+        <div style="font-size:.85rem;color:var(--chalk-dim);line-height:2.1;">
+          · تعريف جديد بكلماتي...<br>
+          · معادلة جديدة: ...<br>
+          · مثال المعلم على السبورة (خطوات فقط)...<br>
+          ★ نقطة قال المعلم إنها بتجي بالاختبار...<br>
+          ؟ سؤال ما فهمته...<br>
+          ؟؟ فاتني هذا الجزء، أرجع له من فاطمة/زميل...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="split" style="margin-top:26px;">
+    <div class="sp good">
+      <h4>✔ يتسجل بالدفتر</h4>
+      <ul>
+        <li>تعريفات جديدة — بكلماتك المختصرة، مو نسخ حرفي</li>
+        <li>معادلات جديدة غير موجودة بالكتاب</li>
+        <li>خطوات أي مثال يحله المعلم بطريقة مختلفة عن الكتاب</li>
+        <li>أي نقطة يأكد المعلم أهميتها (★)</li>
+        <li>أسئلتك الفورية (؟) والأجزاء الفايتة عليك (؟؟)</li>
+      </ul>
+    </div>
+    <div class="sp bad">
+      <h4>✘ ما يتسجل بالدفتر</h4>
+      <ul>
+        <li>أي شي موجود حرفياً بالكتاب أو الشرائح — تكتب رقم الصفحة بس</li>
+        <li>جمل كاملة من كلام المعلم — تُلخَّص لا تُنسخ</li>
+        <li>رسومات معقدة تاخذ وقت طويل — تُصوَّر بدل ما تُرسم بعجلة، وتُعاد بهدوء لاحقاً بالشيت الرئيسي</li>
+        <li>أي معلومة غير متعلقة بالمادة</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note blue" style="margin-top:22px;"><b>الربط بالنظام:</b> نهاية اليوم أو الأسبوع، تسكّر الدفتر وتحاول تسترجع أهم نقاطه من ذاكرتك (هذي مرحلة التبسيط بالقسم ٩) — بعدين تبني الشيت الرئيسي A3 من هالمحاولة، وترجع للدفتر بس لتصحيح الفجوات.</div>
+  <div class="note green" style="margin-top:14px;"><b>لعزام وفاطمة تحديداً:</b> بما إن الرموز (★ ؟ ؟؟ ⚠) وتقسيم الدفتر موحّدة بينكما، تقدرون تتبادلون الدفاتر بسهولة — لو أحدكم غاب أو فاتته نقطة (؟؟)، الثاني يكمّلها له بنفس اللغة المرئية بدون لخبطة أو إعادة شرح من الصفر.</div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= CHECKLIST ======= -->
+<section id="s15">
+  <span class="tag">القسم ١٥ — قائمة تحقق</span>
+  <h2>قبل ما تقول "الشيت خلص" — ١٠ أسئلة</h2>
+  <p class="section-lede">ما يعتبر مكتملاً إلا لو قدرت تجاوب هذه الأسئلة بدون ما تنظر فيه.</p>
+  <ul class="chk">
+    <li><div><b>الاسترجاع:</b> غطّيت الشيت وكتبت المفاهيم الرئيسية من ذاكرتك؟</div></li>
+    <li><div><b>المعادلات:</b> مريت على الأسئلة الثمانية لكل معادلة؟ (مو بس كتبت الصيغة)</div></li>
+    <li><div><b>الربط:</b> وضّحت كيف يتصل بالموضوع قبله وبعده؟</div></li>
+    <li><div><b>الأخطاء:</b> كتبت على الأقل خطأً وحداً وقعت فيه أثناء الاسترجاع؟</div></li>
+    <li><div><b>النقاط الغامضة:</b> وضّحت (ولم تخفِ) النقاط اللي لسا مو واضحة؟</div></li>
+    <li><div><b>مثال:</b> كتبت مثالاً محلولاً خطوة بخطوة مع سبب كل خطوة؟</div></li>
+    <li><div><b>أسئلة الاسترجاع:</b> كتبت ٣ أسئلة تجيب عليها من ذاكرتك بعد أسبوع؟</div></li>
+    <li><div><b>الرسوم:</b> كل رسم فيه شرح "ليش شكله كذا" مو بس رسمه؟</div></li>
+    <li><div><b>البطاقة:</b> استخلصت بطاقة A4 بالنقاط الأساسية للمراجعة السريعة؟</div></li>
+    <li><div><b>التوقيت:</b> حددت موعد المراجعة القادمة (يوم ١ أو ٣ أو ٧)؟</div></li>
+  </ul>
+</section>
+
+<hr class="divider">
+
+<!-- ======= SUBJECTS ======= -->
+<section id="s16">
+  <span class="tag blue">القسم ١٦ — مواد عزام</span>
+  <h2>مواد مدارس الموهوبين التقنية — وش يناسب كل مادة</h2>
+  <p class="section-lede">مخصص لمواد الصف الأول ثانوي — مدارس الموهوبين التقنية، أكاديمية طويق، الرياض.</p>
+  <div>
+    <div class="subj-card">
+      <span class="sname">رياضيات (١٨٠ حصة)</span>
+      <h4>رياضيات</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">فلوتشارت لخطوات الحل + بطاقة معادلة (٨ أسئلة) لكل صيغة + رسم بياني لكل دالة.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">فلوتشارت + بطاقة معادلة</span>
+        <span class="sbadge size">A3 أفقي للفصل + A4 لكل معادلة</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">فيزياء</span>
+      <h4>فيزياء</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">خريطة مفاهيم + سبب-نتيجة للظواهر + بطاقة معادلة مع الرسم البياني المرتبط بها.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">خريطة مفاهيم + سبب-نتيجة</span>
+        <span class="sbadge size">A3 أفقي + A4 لكل معادلة</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">كيمياء</span>
+      <h4>كيمياء</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">التفاعلات = سبب-نتيجة. الروابط = جدول مقارنة. العناصر = شجرة تصنيف.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">جدول مقارنة + شجرة + سبب-نتيجة</span>
+        <span class="sbadge size">A3 للفصل</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">أساسيات الأمن السيبراني (٦٠ حصة)</span>
+      <h4>أمن سيبراني</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">أنواع الهجمات = شجرة تصنيف. سلسلة الهجوم = سبب-نتيجة. البروتوكولات = فلوتشارت. الفهم أهم من الحفظ.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">شجرة + سبب-نتيجة + فلوتشارت</span>
+        <span class="sbadge size">A3 + B2 للوحدة</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">هياكل البيانات والخوارزميات (٨٠ حصة)</span>
+      <h4>هياكل البيانات</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">كل خوارزمية = فلوتشارت خطوة بخطوة + جدول زمن التشغيل O(n). الهياكل = جدول مقارنة.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">فلوتشارت + جدول مقارنة</span>
+        <span class="sbadge size">A3 لكل خوارزمية</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">الإلكترونيات والتطبيقات المدمجة (١٠٠ حصة)</span>
+      <h4>إلكترونيات ومضمّنات</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">ارسم الدائرة وافهم تدفق التيار + فلوتشارت كيف تعمل + بطاقة معادلة (قانون أوم...).</p>
+      <div class="subj-meta">
+        <span class="sbadge map">مخطط الدائرة + فلوتشارت</span>
+        <span class="sbadge size">A3 أفقي</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">إنجليزي (١٦٢ حصة) + كتابات لغوية (١٠٨ حصص)</span>
+      <h4>اللغات</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">المفردات = بطاقات A4 منفصلة (شعاعية). القواعد = نص قصير مع أمثلة لا جداول. الكتابة = فلوتشارت بنية الفقرة.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">شعاعية للمفردات + نص للقواعد</span>
+        <span class="sbadge size">A4 للمفردات، A3 للموضوع</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">دراسات اجتماعية</span>
+      <h4>دراسات اجتماعية</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">التواريخ = خط زمني. الأحداث = سبب-نتيجة-أثر. الاسترجاع من الذاكرة أهم من القراءة المتكررة.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">خط زمني + سبب-نتيجة</span>
+        <span class="sbadge size">A3 + B2 للوحدة</span>
+      </div>
+    </div>
+    <div class="subj-card">
+      <span class="sname">قرآن كريم</span>
+      <h4>قرآن كريم</h4>
+      <p style="font-size:.88rem;color:var(--chalk-dim);margin:8px 0;">الحفظ أساسه التكرار، لكن الفهم يثبّت. اربط كل آية بسياقها ومعناها وسبب نزولها.</p>
+      <div class="subj-meta">
+        <span class="sbadge map">شعاعية (آية → معاني، سياق، حكم)</span>
+        <span class="sbadge size">A4 لكل حزب/ربع</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ======= GOLDEN RULES ======= -->
+<section id="s17">
+  <span class="tag coral">القواعد الذهبية</span>
+  <h2>خلاصة — أقل نسبة خطأ</h2>
+  <div class="rules">
+    <div class="rule"><b>سكّر المصدر قبل الرسم</b><span>أي خريطة لازم تُبنى من الذاكرة أول، بعدين تُصحح من المصدر.</span></div>
+    <div class="rule"><b>الرسم يخدم المعنى فقط</b><span>لو ما وضّح "ليش"، لا تستخدمه — نص بسيط أفضل.</span></div>
+    <div class="rule"><b>1 → 3 → 7 → 14 → 30</b><span>الفترات تتضاعف. كل مراجعة = سؤال وجواب من الذاكرة، مو قراءة.</span></div>
+    <div class="rule"><b>الخطأ يُشخَّص، مو يُصحح بس</b><span>ذاكرة؟ فهم؟ ربط؟ معادلة غلط؟ كل نوع علاجه مختلف.</span></div>
+    <div class="rule"><b>المسوّدة جوهر الفائدة</b><span>هي الجزء اللي فيه الاسترجاع الفعلي — أهم من الشيت النهائي.</span></div>
+    <div class="rule"><b>الصعوبة مطلوبة</b><span>لو حسّيت المذاكرة بطيئة بالبداية، هذا مؤشر إنها شغالة صح.</span></div>
+  </div>
+</section>
+
+<footer style="text-align:center;padding:clamp(30px,6vw,60px) 24px clamp(40px,8vw,80px);color:var(--chalk-dim);font-size:.82rem;">
+  صُمم خصيصاً لـ عزام وفاطمة — مبني على Roediger & Karpicke 2006 · Paivio 1971 · Ebbinghaus 1885 · Wozniak/SuperMemo · Cepeda et al. 2008
+  <span class="mono" style="display:block;margin-top:6px;opacity:.5;">مدارس الموهوبين التقنية — أكاديمية طويق · الرياض</span>
+</footer>
+
+</div>
+
+<script>
+function showPaper(id) {
+  document.querySelectorAll('.paper-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
